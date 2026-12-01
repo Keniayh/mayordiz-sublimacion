@@ -1,0 +1,24 @@
+/* Paleta 3 «Imprenta suave», elegida por Adriana */
+:root{
+  --bg:#F4F3F8;
+  --surface:#FFFFFF;
+  --surface-2:#ECEAF3;
+  --line:#E1DEEA;
+  --line-strong:#CFCADB;
+  --ink:#1F1C2B;
+  --ink-2:#4A465E;
+  --muted:#5A5670;
+  --primary:#D1006F;      /* magenta, texto blanco */
+  --secondary:#00A8E8;    /* cian, texto tinta */
+  --yellow:#FFE600;
+  --eyebrow:#0072AE;      /* cian legible para texto */
+  --sub-box:#007DBF;
+  --ochre:#7A5F00;
+
+  --font-display:'Anton', Impact, sans-serif;
+  --font-body:'Archivo', system-ui, sans-serif;
+  --font-mono:'JetBrains Mono', ui-monospace, monospace;
+
+  --wrap:1240px;
+  --ease-out:cubic-bezier(.2,.8,.2,1);
+}

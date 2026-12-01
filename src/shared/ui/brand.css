@@ -1,0 +1,7 @@
+.brand{display:inline-flex;align-items:baseline;gap:10px;color:var(--ink)}
+.brand__name{font-family:var(--font-display);letter-spacing:.02em;line-height:1}
+.brand__sub{font-family:var(--font-mono);font-weight:700;letter-spacing:.2em;color:#fff;background:var(--sub-box)}
+.brand--colored .brand__name{color:var(--primary);text-shadow:-1.5px 0 var(--secondary)}
+.brand--sm .brand__name{font-size:22px}.brand--sm .brand__sub{font-size:11px;padding:3px 7px}
+.brand--md .brand__name{font-size:30px}.brand--md .brand__sub{font-size:12px;padding:4px 8px}
+.brand--lg .brand__name{font-size:36px}.brand--lg .brand__sub{font-size:13px;padding:4px 8px}

@@ -1,0 +1,53 @@
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:120px;border:2px dashed var(--primary);background:#FFF4FC;text-align:center;cursor:pointer;padding:16px}
+.drop strong{font-size:18px}
+.drop span{color:#55556A;font-size:15px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:12px}
+.photo{border:2px solid #E2E2EA;background:#fff;display:flex;flex-direction:column}
+.photo[data-main="true"]{border-color:var(--primary)}
+.photo__img{position:relative;aspect-ratio:1;background:#B9B9C4;display:grid;place-items:center;overflow:hidden}
+.photo__img[data-clean="true"]{background:conic-gradient(#E6E6EC 25%,#fff 0 50%,#E6E6EC 0 75%,#fff 0) 0 0/16px 16px}
+.photo__img img{width:100%;height:100%;object-fit:cover}
+.photo__mock{width:46%;height:52%;background:#FAFAFC;border-radius:6px 6px 18px 18px;box-shadow:0 10px 18px rgba(0,0,0,.18)}
+.photo__tag{position:absolute;top:8px;padding:4px 10px;color:#fff;font-weight:800;font-size:13px}
+.photo__tag--main{left:8px;background:var(--primary)}
+.photo__tag--clean{right:8px;background:#16161D}
+.photo__actions{padding:10px;display:flex;flex-direction:column;gap:6px}
+.photo__actions .p-btn{min-height:44px;font-size:14px}
+.photo__actions>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.photo__actions>div .p-btn{padding:0 6px;font-weight:700}
+.cat-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
+.cat-row .p-field{flex:1 1 260px}
+.cat-row .p-btn{min-height:52px}
+.p-error{color:#B0004F;font-weight:600;font-size:15px}
+.models{display:flex;flex-wrap:wrap;gap:8px}
+.models button{min-height:52px;padding:0 18px;border:2px solid #D4D4DE;background:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.models button[aria-checked="true"]{border-color:#16161D;background:#FFE9F9}
+.p-card--switches{gap:4px}
+.p-card--switches h2{margin-bottom:10px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid #ECECF1}
+.sw>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.sw>div span{font-size:15px;color:#55556A}
+.sw button{flex:none;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 6px 0 14px;border:2px solid #D4D4DE;background:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.sw button[aria-checked="true"]{border-color:#16161D}
+.sw__track{width:52px;height:30px;border-radius:15px;background:#B9B9C4;position:relative}
+.sw__track span{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s var(--ease-out)}
+.sw button[aria-checked="true"] .sw__track{background:#0B6B3F}
+.sw button[aria-checked="true"] .sw__track span{left:25px}
+.savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid #E2E2EA;box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.savebar>div{max-width:900px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.savebar span[role="status"]{font-weight:700;color:#0B6B3F}
+.savebar>div>div{display:flex;flex-wrap:wrap;gap:10px}
+.savebar .p-btn{min-height:56px}
+.bgdlg{background:#fff;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:0 30px 80px rgba(0,0,0,.35);color:#16161D}
+.bgdlg h2{margin:0;font-size:26px;font-weight:800}
+.bgdlg__cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.bgdlg__cmp>div{display:flex;flex-direction:column;gap:6px}
+.bgdlg__box{aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.bgdlg__box img{width:100%;height:100%;object-fit:cover}
+.bgdlg__box--before{background:#B9B9C4}
+.bgdlg__box--after{background:conic-gradient(#E6E6EC 25%,#fff 0 50%,#E6E6EC 0 75%,#fff 0) 0 0/18px 18px}
+.bgdlg__box--after .photo__mock{box-shadow:0 0 0 var(--edge) rgba(185,185,196,.9)}
+.bgdlg__scale{display:flex;justify-content:space-between;font-weight:400;font-size:14px;color:#55556A}
+.bgdlg__actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.bgdlg__actions .p-btn{min-height:56px}

@@ -1,0 +1,38 @@
+import type { Art } from './lib/art';
+import type { MugMode, Orientation, ProbadorId } from './products';
+import TryOnScene from './scene/TryOnScene';
+import { Mug } from './models/Mug';
+import { Tee } from './models/Tee';
+import { Puzzle } from './models/Puzzle';
+import { AluminumSheet } from './models/AluminumSheet';
+import { LedClock } from './models/LedClock';
+import { WallClock } from './models/WallClock';
+
+export type PreviewProps = {
+  product: ProbadorId;
+  art: (slot: string) => Art | null;
+  scale: number;
+  rotation: number;
+  dragging: boolean;
+  mugMode: MugMode;
+  mugInner: string;
+  orientation: Orientation;
+};
+
+/** Se carga aparte (lazy) para que la página abra rápido; Three.js llega solo cuando se ve el probador. */
+export default function TryOnPreview({ product, art, scale, rotation, dragging, mugMode, mugInner, orientation }: PreviewProps) {
+  return (
+    <TryOnScene rotation={rotation} dragging={dragging}>
+      {product === 'pocillo' && (
+        <group position={[0, -0.5, 0]} scale={0.78}>
+          <Mug artA={art('ladoA')} artB={art('ladoB')} artWrap={art('completa')} wrapAll={mugMode === 'completa'} scale={scale} inner={mugInner} />
+        </group>
+      )}
+      {product === 'camiseta' && <Tee front={art('frente')} back={art('espalda')} scale={scale} />}
+      {product === 'rompecabezas' && <Puzzle art={art('unica')} scale={scale} orientation={orientation} />}
+      {product === 'aluminio' && <AluminumSheet art={art('unica')} scale={scale} orientation={orientation} />}
+      {product === 'led' && <LedClock top={art('arriba')} left={art('izquierda')} right={art('derecha')} scale={scale} />}
+      {product === 'pared' && <group scale={0.88}><WallClock art={art('unica')} scale={scale} /></group>}
+    </TryOnScene>
+  );
+}

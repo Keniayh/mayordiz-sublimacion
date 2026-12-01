@@ -1,0 +1,33 @@
+import { useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { BurgerIcon, CloseIcon } from '@/shared/ui/icons';
+import { STORE_URL } from './storeLink';
+
+type Props = { left?: ReactNode; narrow?: boolean };
+
+export function PanelHeader({ left, narrow }: Props) {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="ph">
+      <div className={`ph__row${narrow ? ' ph__row--narrow' : ''}`}>
+        {left ?? (
+          <div className="ph__brand"><span className="ph__logo">MAYORDIZ</span><span className="ph__tag">Panel de la tienda</span></div>
+        )}
+        <div className="ph__nav">
+          <a href={STORE_URL} target="_blank" rel="noopener" className="ph__btn">Ver mi tienda</a>
+          <Link to="/" className="ph__btn">Salir</Link>
+        </div>
+        <button type="button" className="ph__burger" aria-expanded={open} aria-controls="menu-panel" aria-label={open ? 'Cerrar menú' : 'Abrir menú'} onClick={() => setOpen(!open)}>
+          {open ? <CloseIcon size={24} color="#fff" /> : <BurgerIcon color="#fff" />}
+        </button>
+      </div>
+      {open && (
+        <nav id="menu-panel" aria-label="Menú del panel" className="ph__mob">
+          <Link to="/productos/nuevo" onClick={() => setOpen(false)}>Agregar un producto nuevo</Link>
+          <a href={STORE_URL} target="_blank" rel="noopener">Ver mi tienda</a>
+          <Link to="/">Salir</Link>
+        </nav>
+      )}
+    </header>
+  );
+}
