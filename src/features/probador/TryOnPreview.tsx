@@ -24,7 +24,7 @@ export default function TryOnPreview({ product, art, scale, rotation, dragging, 
   return (
     <TryOnScene rotation={rotation} dragging={dragging}>
       {product === 'pocillo' && (
-        <group position={[0, -0.5, 0]} scale={0.78}>
+        <group position={[0, -0.44, 0]} scale={0.78}>
           <Mug artA={art('ladoA')} artB={art('ladoB')} artWrap={art('completa')} wrapAll={mugMode === 'completa'} scale={scale} inner={mugInner} />
         </group>
       )}
