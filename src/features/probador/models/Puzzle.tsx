@@ -1,55 +1,61 @@
+import { RoundedBox } from '@react-three/drei';
 import { drawArt, puzzlePath, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 import type { Orientation } from '../products';
 
 type Props = { art: Art | null; scale: number; orientation: Orientation };
 
-const T = 0.07;
+/**
+ * Rompecabezas de sublimación tamaño carta/A4: 120 fichas (12 × 10), tablero de cartón
+ * con esquinas redondeadas, como los que vende Mayordiz.
+ */
+const T = 0.06;
+const LONG = 2.5, SHORT = 1.77;          // proporción A4
+const COLS_LONG = 12, ROWS_SHORT = 10;
 
 export function Puzzle({ art, scale, orientation }: Props) {
   const vertical = orientation === 'vertical';
-  const cols = vertical ? 3 : 4, rows = vertical ? 4 : 3;
-  const w = vertical ? 1.8 : 2.4, h = vertical ? 2.4 : 1.8;
-  const cell = 300;
+  const cols = vertical ? ROWS_SHORT : COLS_LONG, rows = vertical ? COLS_LONG : ROWS_SHORT;
+  const w = vertical ? SHORT : LONG, h = vertical ? LONG : SHORT;
+  const px = 820;                          // píxeles por unidad de la textura
+  const cw = Math.round(w * px), ch = Math.round(h * px);
 
-  const tex = useCanvasTexture(cols * cell, rows * cell, (ctx, cw, ch) => {
+  const tex = useCanvasTexture(cw, ch, (ctx, W, H) => {
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, cw, ch);
-    drawArt(ctx, art, 0, 0, cw, ch, scale, 'cover');
-    puzzlePath(ctx, cols, rows, cell);
-    ctx.strokeStyle = 'rgba(10,10,13,0.55)';
-    ctx.lineWidth = 6;
+    ctx.fillRect(0, 0, W, H);
+    drawArt(ctx, art, 0, 0, W, H, scale, 'cover');
+    puzzlePath(ctx, cols, rows, W / cols, H / rows);
+    ctx.strokeStyle = 'rgba(10,10,13,0.42)';
+    ctx.lineWidth = 3;
     ctx.stroke();
     ctx.save();
-    ctx.translate(3, 3);
-    puzzlePath(ctx, cols, rows, cell);
-    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-    ctx.lineWidth = 2.5;
+    ctx.translate(2, 2);
+    puzzlePath(ctx, cols, rows, W / cols, H / rows);
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
     ctx.restore();
   }, [art, scale, orientation]);
 
   // Relieve de las fichas: mapa de alturas aparte (las ranuras quedan hundidas)
-  const bump = useCanvasTexture(cols * 150, rows * 150, (ctx, cw, ch) => {
+  const bump = useCanvasTexture(Math.round(cw / 2), Math.round(ch / 2), (ctx, W, H) => {
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.filter = 'blur(2px)';
-    puzzlePath(ctx, cols, rows, 150);
+    ctx.fillRect(0, 0, W, H);
+    ctx.filter = 'blur(1.5px)';
+    puzzlePath(ctx, cols, rows, W / cols, H / rows);
     ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 3;
     ctx.stroke();
   }, [orientation]);
 
   return (
     <group rotation={[0, 0, -0.04]}>
-      <mesh castShadow>
-        <boxGeometry args={[w, h, T]} />
-        <meshStandardMaterial attach="material-0" color="#D8D4C8" roughness={0.9} />
-        <meshStandardMaterial attach="material-1" color="#D8D4C8" roughness={0.9} />
-        <meshStandardMaterial attach="material-2" color="#D8D4C8" roughness={0.9} />
-        <meshStandardMaterial attach="material-3" color="#D8D4C8" roughness={0.9} />
-        <meshStandardMaterial attach="material-4" map={tex} bumpMap={bump} bumpScale={3} roughness={0.55} />
-        <meshStandardMaterial attach="material-5" color="#BDB6A4" roughness={1} />
+      <RoundedBox args={[w, h, T]} radius={0.025} smoothness={4} castShadow>
+        <meshStandardMaterial color="#E4E1D8" roughness={0.9} />
+      </RoundedBox>
+      <mesh position={[0, 0, T / 2 + 0.002]}>
+        <planeGeometry args={[w - 0.01, h - 0.01]} />
+        <meshStandardMaterial map={tex} bumpMap={bump} bumpScale={2.5} roughness={0.5} />
       </mesh>
     </group>
   );

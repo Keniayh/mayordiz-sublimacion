@@ -29,15 +29,13 @@ export function WallClock({ art, scale }: Props) {
 
   const hour = useRef<Group>(null);
   const minute = useRef<Group>(null);
-  const second = useRef<Group>(null);
 
-  // Manecillas con la hora real.
+  // Manecillas con la hora real: horario negro y minutero fucsia (sin segundero, para que se vea limpio).
   useFrame(() => {
     const d = new Date();
     const s = d.getSeconds() + d.getMilliseconds() / 1000;
     const m = d.getMinutes() + s / 60;
     const h = (d.getHours() % 12) + m / 60;
-    if (second.current) second.current.rotation.z = -(s / 60) * Math.PI * 2;
     if (minute.current) minute.current.rotation.z = -(m / 60) * Math.PI * 2;
     if (hour.current) hour.current.rotation.z = -(h / 12) * Math.PI * 2;
   });
@@ -64,12 +62,11 @@ export function WallClock({ art, scale }: Props) {
         <circleGeometry args={[R, 128]} />
         <meshPhysicalMaterial color="#FFFFFF" transparent opacity={0.12} roughness={0.02} clearcoat={1} clearcoatRoughness={0} metalness={0.1} />
       </mesh>
-      <Hand refObj={hour} length={0.72} width={0.07} color="#2A2733" z={z + 0.03} />
-      <Hand refObj={minute} length={1.05} width={0.05} color="#2A2733" z={z + 0.05} />
-      <Hand refObj={second} length={1.25} width={0.018} color="#D1006F" z={z + 0.07} />
+      <Hand refObj={hour} length={0.72} width={0.08} color="#16141C" z={z + 0.03} />
+      <Hand refObj={minute} length={1.05} width={0.055} color="#D1006F" z={z + 0.05} />
       <mesh position={[0, 0, z + 0.08]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.07, 0.07, 0.04, 32]} />
-        <meshStandardMaterial color="#2A2733" roughness={0.3} />
+        <meshStandardMaterial color="#16141C" roughness={0.3} />
       </mesh>
     </group>
   );

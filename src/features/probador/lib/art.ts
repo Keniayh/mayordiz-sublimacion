@@ -35,26 +35,27 @@ export function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: numbe
   ctx.closePath();
 }
 
-/** Líneas de las fichas del rompecabezas, en una grilla de 100 × 100 por ficha. */
-export function puzzlePath(ctx: CanvasRenderingContext2D, cols: number, rows: number, cell: number) {
-  const s = cell / 100;
+/** Líneas de las fichas del rompecabezas. Cada ficha mide cellW × cellH píxeles (grilla base de 100). */
+export function puzzlePath(ctx: CanvasRenderingContext2D, cols: number, rows: number, cellW: number, cellH = cellW) {
+  const sx = cellW / 100, sy = cellH / 100;
+  const X = (v: number) => v * sx, Y = (v: number) => v * sy;
   ctx.beginPath();
   for (let i = 1; i < cols; i++) {
     for (let j = 0; j < rows; j++) {
       const x = i * 100, y = j * 100, k = (i + j) % 2 === 0 ? 1 : -1;
-      ctx.moveTo(x * s, y * s);
-      ctx.lineTo(x * s, (y + 36) * s);
-      ctx.bezierCurveTo((x + 26 * k) * s, (y + 26) * s, (x + 26 * k) * s, (y + 74) * s, x * s, (y + 64) * s);
-      ctx.lineTo(x * s, (y + 100) * s);
+      ctx.moveTo(X(x), Y(y));
+      ctx.lineTo(X(x), Y(y + 36));
+      ctx.bezierCurveTo(X(x + 26 * k), Y(y + 26), X(x + 26 * k), Y(y + 74), X(x), Y(y + 64));
+      ctx.lineTo(X(x), Y(y + 100));
     }
   }
   for (let j = 1; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       const x = i * 100, y = j * 100, k = (i + j) % 2 === 0 ? -1 : 1;
-      ctx.moveTo(x * s, y * s);
-      ctx.lineTo((x + 36) * s, y * s);
-      ctx.bezierCurveTo((x + 26) * s, (y + 26 * k) * s, (x + 74) * s, (y + 26 * k) * s, (x + 64) * s, y * s);
-      ctx.lineTo((x + 100) * s, y * s);
+      ctx.moveTo(X(x), Y(y));
+      ctx.lineTo(X(x + 36), Y(y));
+      ctx.bezierCurveTo(X(x + 26), Y(y + 26 * k), X(x + 74), Y(y + 26 * k), X(x + 64), Y(y));
+      ctx.lineTo(X(x + 100), Y(y));
     }
   }
 }
