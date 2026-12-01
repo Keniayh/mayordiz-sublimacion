@@ -25,14 +25,14 @@ export function Puzzle({ art, scale, orientation }: Props) {
     ctx.fillRect(0, 0, W, H);
     drawArt(ctx, art, 0, 0, W, H, scale, 'cover');
     puzzlePath(ctx, cols, rows, W / cols, H / rows);
-    ctx.strokeStyle = 'rgba(10,10,13,0.42)';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(40,38,50,0.16)'; // líneas suaves, como el corte real
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.save();
     ctx.translate(2, 2);
     puzzlePath(ctx, cols, rows, W / cols, H / rows);
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+    ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
   }, [art, scale, orientation]);
@@ -55,7 +55,7 @@ export function Puzzle({ art, scale, orientation }: Props) {
       </RoundedBox>
       <mesh position={[0, 0, T / 2 + 0.002]}>
         <planeGeometry args={[w - 0.01, h - 0.01]} />
-        <meshStandardMaterial map={tex} bumpMap={bump} bumpScale={2.5} roughness={0.5} />
+        <meshStandardMaterial map={tex} bumpMap={bump} bumpScale={0.8} roughness={0.5} />
       </mesh>
     </group>
   );
