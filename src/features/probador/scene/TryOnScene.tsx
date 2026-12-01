@@ -39,7 +39,8 @@ export default function TryOnScene({ rotation, dragging, floorY = -1.35, childre
     >
       <ambientLight intensity={0.35} />
       <directionalLight position={[3, 5, 4]} intensity={1.6} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03} />
-      <directionalLight position={[-4, 2, -3]} intensity={0.9} />
+      <directionalLight position={[-4, 2, -3]} intensity={1.1} />
+      <directionalLight position={[2, 3, -5]} intensity={0.6} />
       <Environment resolution={256}>
         <Lightformer form="rect" intensity={2.2} position={[0, 4, 3]} scale={[8, 2, 1]} />
         <Lightformer form="rect" intensity={1.2} position={[-5, 1, 1]} rotation-y={Math.PI / 2} scale={[6, 3, 1]} />

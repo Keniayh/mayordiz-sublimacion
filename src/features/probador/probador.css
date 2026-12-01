@@ -31,7 +31,7 @@
 .swatch-custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .tryon__tip{margin:0;font-size:13px;line-height:1.5;color:var(--muted)}
 
-.tryon__stage{flex:999 1 520px;min-width:0;min-height:640px;position:relative;overflow:hidden;display:flex;flex-direction:column;background:#3A3A44}
+.tryon__stage{flex:999 1 520px;min-width:0;height:680px;align-self:flex-start;position:sticky;top:90px;overflow:hidden;display:flex;flex-direction:column;background:#3A3A44}
 /* Caja de estudio gris con profundidad: techo, paredes, fondo y piso */
 .studio{position:absolute;inset:0;pointer-events:none}
 .studio span{position:absolute;inset:0}
@@ -44,13 +44,12 @@
 .tryon__views{display:flex;flex-wrap:wrap;gap:6px}
 .tryon__vbtn{min-height:44px;padding:0 14px;font-size:14px}
 .tryon__ibtn{width:44px;min-height:44px;padding:0;font-size:18px}
-.tryon__canvas{position:relative;z-index:1;flex:1;min-height:540px;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.tryon__canvas{position:relative;z-index:1;flex:1;min-height:0;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .tryon__canvas[data-dragging="true"]{cursor:grabbing}
 .tryon__canvas canvas{position:absolute !important;inset:0}
 .tryon__loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#E6E6EE;font-family:var(--font-mono);font-size:13px;letter-spacing:.08em}
 .tryon__hint{position:relative;z-index:1;margin:0;padding:0 20px 18px;text-align:center;font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;letter-spacing:.12em}
 @media (max-width:760px){
   .tryon__controls{padding:18px}
-  .tryon__stage{min-height:480px}
-  .tryon__canvas{min-height:400px}
+  .tryon__stage{height:480px;position:relative;top:auto}
 }

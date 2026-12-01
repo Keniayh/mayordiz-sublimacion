@@ -41,7 +41,7 @@ export const PRODUCTS: ProbadorProduct[] = [
   {
     id: 'pared', label: 'Reloj de pared', name: 'este reloj de pared', initialRot: -16,
     slots: [{ id: 'unica', label: 'Diseño' }],
-    tip: 'Reloj redondo de vidrio con tu foto de fondo y manecillas blancas.'
+    tip: 'Reloj redondo de vidrio con tu foto de fondo.'
   }
 ];
 

@@ -22,7 +22,7 @@ function Hand({ length, width, color, z, refObj }: { length: number; width: numb
 
 export function WallClock({ art, scale }: Props) {
   const tex = useCanvasTexture(900, 900, (ctx, w, h) => {
-    ctx.fillStyle = '#1F1C2B';
+    ctx.fillStyle = '#EEF0F3'; // fondo blanco grisáceo
     ctx.fillRect(0, 0, w, h);
     drawArt(ctx, art, 0, 0, w, h, scale, 'cover');
   }, [art, scale]);
@@ -64,12 +64,12 @@ export function WallClock({ art, scale }: Props) {
         <circleGeometry args={[R, 128]} />
         <meshPhysicalMaterial color="#FFFFFF" transparent opacity={0.12} roughness={0.02} clearcoat={1} clearcoatRoughness={0} metalness={0.1} />
       </mesh>
-      <Hand refObj={hour} length={0.72} width={0.07} color="#FFFFFF" z={z + 0.03} />
-      <Hand refObj={minute} length={1.05} width={0.05} color="#FFFFFF" z={z + 0.05} />
+      <Hand refObj={hour} length={0.72} width={0.07} color="#2A2733" z={z + 0.03} />
+      <Hand refObj={minute} length={1.05} width={0.05} color="#2A2733" z={z + 0.05} />
       <Hand refObj={second} length={1.25} width={0.018} color="#D1006F" z={z + 0.07} />
       <mesh position={[0, 0, z + 0.08]} rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[0.07, 0.07, 0.04, 32]} />
-        <meshStandardMaterial color="#FFFFFF" roughness={0.3} />
+        <meshStandardMaterial color="#2A2733" roughness={0.3} />
       </mesh>
     </group>
   );

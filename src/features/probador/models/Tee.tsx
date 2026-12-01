@@ -34,6 +34,7 @@ export function Tee({ front, back, scale }: Props) {
     const m = materials.lambert1.clone();
     m.color.set('#F4F4F7');
     m.roughness = 0.9;
+    m.aoMapIntensity = 0.45; // sombras de pliegues más suaves (sobre todo en la espalda)
     return m;
   }, [materials]);
   useEffect(() => () => fabric.dispose(), [fabric]);

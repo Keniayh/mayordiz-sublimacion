@@ -16,8 +16,16 @@ export function AluminumSheet({ art, scale, orientation }: Props) {
     roundRectPath(ctx, 0, 0, cw, ch, 0.08 * px);
     ctx.save();
     ctx.clip();
-    ctx.fillStyle = '#1F1C2B';
+    // Fondo de aluminio cepillado gris (se ve donde la imagen no cubre)
+    const g = ctx.createLinearGradient(0, 0, cw, ch);
+    g.addColorStop(0, '#D3D6DB');
+    g.addColorStop(0.5, '#BFC3C9');
+    g.addColorStop(1, '#CDD0D5');
+    ctx.fillStyle = g;
     ctx.fillRect(0, 0, cw, ch);
+    ctx.globalAlpha = 0.06;
+    for (let y = 0; y < ch; y += 2) { ctx.fillStyle = y % 4 ? '#FFFFFF' : '#8A8F97'; ctx.fillRect(0, y, cw, 1); }
+    ctx.globalAlpha = 1;
     drawArt(ctx, art, 0, 0, cw, ch, scale, 'cover');
     ctx.restore();
   }, [art, scale, orientation]);
@@ -25,7 +33,7 @@ export function AluminumSheet({ art, scale, orientation }: Props) {
   const screw = (x: number, y: number) => (
     <mesh key={`${x}${y}`} position={[x, y, T / 2 + 0.012]} rotation={[Math.PI / 2, 0, 0]}>
       <cylinderGeometry args={[0.045, 0.045, 0.02, 24]} />
-      <meshStandardMaterial color="#C9CDD4" metalness={1} roughness={0.25} />
+      <meshStandardMaterial color="#E2E5EA" metalness={0.7} roughness={0.3} />
     </mesh>
   );
   const sx = w / 2 - 0.13, sy = h / 2 - 0.13;
