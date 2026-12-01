@@ -18,7 +18,7 @@ export function Footer() {
             <span>Ver pijamas</span>
           </a>
         </div>
-        <a href={`${import.meta.env.BASE_URL}panel/`} className="foot__access">Acceso</a>
+        <a href={`${import.meta.env.BASE_URL}panel/index.html`} className="foot__access">Acceso</a>
       </div>
       <div className="foot__credit">
         <p>Página web hecha por <a href={SITE.nuvikaUrl} target="_blank" rel="noopener">Nuvika</a> · páginas web para tu negocio</p>

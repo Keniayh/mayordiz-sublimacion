@@ -12,7 +12,8 @@ type Props = { front: Art | null; back: Art | null; scale: number };
  * normal (tejido y pliegues) y oclusión ambiental (sombras de los pliegues).
  * El diseño va encima como «decal», que se proyecta siguiendo la forma de la tela.
  */
-const MODEL_URL = `${import.meta.env.BASE_URL}models/shirt_baked.glb`;
+// En la vista previa de Claude no se sirven .glb: ahí se usa la misma malla en formato glTF (JSON).
+const MODEL_URL = `${import.meta.env.BASE_URL}${import.meta.env.VITE_SHIRT_MODEL || "models/shirt_baked.glb"}`;
 
 // Zonas de impresión en unidades del modelo (la camiseta mide ≈ 0,55 de ancho)
 const FRONT = { pos: [0, 0.03, 0.12] as const, w: 0.2, h: 0.25 };
