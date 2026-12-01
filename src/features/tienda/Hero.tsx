@@ -4,7 +4,7 @@ export function Hero() {
       <div className="wrap hero__row">
         <div className="hero__copy">
           <p className="eyebrow in1">SUBLIMACIÓN · GIRÓN · ENVÍOS A TODO COLOMBIA</p>
-          <h1 className="hero__title in2">Tu diseño.<br />Donde quieras.</h1>
+          <h1 className="hero__title in2">Sublimamos<br />tu diseño.</h1>
           <p className="hero__lead in3">Camisetas, pocillos, rompecabezas, láminas de aluminio y relojes con tu foto o tu arte. Súbelo, mira cómo queda y pídelo por WhatsApp.</p>
           <div className="hero__ctas in4">
             <a href="#probador" className="btn btn--lg btn--primary">Probar mi diseño</a>
