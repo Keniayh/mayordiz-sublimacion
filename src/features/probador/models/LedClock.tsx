@@ -2,26 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { RoundedBox } from '@react-three/drei';
 import { Color, type MeshPhysicalMaterial } from 'three';
-import { drawArt, roundRectPath, type Art } from '../lib/art';
+import { drawArt, type FitMode, roundRectPath, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 
-type Props = { top: Art | null; left: Art | null; right: Art | null; scale: number };
+type Props = { top: Art | null; left: Art | null; right: Art | null; scale: number; fit: FitMode };
 
 const S = 1.7;           // lado del cubo
 const INSET = 0.3;       // margen de las fotos dentro de cada cara
 const LED = ['#00A8E8', '#D1006F', '#FFE600'].map((c) => new Color(c));
 const DAYS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 
-function usePhoto(art: Art | null, scale: number) {
+function usePhoto(art: Art | null, scale: number, fit: FitMode) {
   return useCanvasTexture(600, 600, (ctx, w, h) => {
     roundRectPath(ctx, 0, 0, w, h, 40);
     ctx.save();
     ctx.clip();
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, w, h);
-    drawArt(ctx, art, 0, 0, w, h, scale, 'cover');
+    drawArt(ctx, art, 0, 0, w, h, scale, fit);
     ctx.restore();
-  }, [art, scale]);
+  }, [art, scale, fit]);
 }
 
 function useNow() {
@@ -30,7 +30,7 @@ function useNow() {
   return now;
 }
 
-export function LedClock({ top, left, right, scale }: Props) {
+export function LedClock({ top, left, right, scale, fit }: Props) {
   const body = useRef<MeshPhysicalMaterial>(null);
   const now = useNow();
   const hh = String(now.getHours()).padStart(2, '0');
@@ -54,9 +54,9 @@ export function LedClock({ top, left, right, scale }: Props) {
     ctx.fillText(`${DAYS[now.getDay()]} ${now.getDate()}/${now.getMonth() + 1} · 28°C`, w / 2, h / 2 + 130);
   }, [hh, mm]);
 
-  const topTex = usePhoto(top, scale);
-  const leftTex = usePhoto(left, scale);
-  const rightTex = usePhoto(right, scale);
+  const topTex = usePhoto(top, scale, fit);
+  const leftTex = usePhoto(left, scale, fit);
+  const rightTex = usePhoto(right, scale, fit);
 
   // El cubo cambia de color suavemente: cian → magenta → amarillo.
   const tmp = useRef(new Color());

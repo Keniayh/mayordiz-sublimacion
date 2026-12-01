@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 import { BackSide, CatmullRomCurve3, Vector3 } from 'three';
-import { drawArt, type Art } from '../lib/art';
+import { drawArt, type FitMode, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 
-type Props = { artA: Art | null; artB: Art | null; artWrap: Art | null; wrapAll: boolean; scale: number; inner: string };
+type Props = { artA: Art | null; artB: Art | null; artWrap: Art | null; wrapAll: boolean; scale: number; inner: string; fit: FitMode };
 
 // Pocillo blanco típico de sublimación (11 oz): 9,5 cm de alto × 8,2 cm de diámetro.
 const R = 1;
@@ -16,18 +16,18 @@ const MARGIN = 0.05; // borde blanco arriba y abajo, como la zona que no se impr
  * Pocillo 11 oz. La pared es un cilindro cuya costura (u = 0) queda en el asa (+x):
  * u 0.5 → 1 es el frente (lado A) y u 0 → 0.5 la parte de atrás (lado B).
  */
-export function Mug({ artA, artB, artWrap, wrapAll, scale, inner }: Props) {
+export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) {
   const wall = useCanvasTexture(TEX_W, TEX_H, (ctx, w, h) => {
     ctx.fillStyle = '#FAFAFC';
     ctx.fillRect(0, 0, w, h);
     const y = h * MARGIN, ph = h * (1 - 2 * MARGIN);
     if (wrapAll) {
-      drawArt(ctx, artWrap, 0, y, w, ph, scale, 'cover');
+      drawArt(ctx, artWrap, 0, y, w, ph, scale, fit);
     } else {
-      drawArt(ctx, artB, w * 0.04, y, w * 0.42, ph, scale, 'cover');
-      drawArt(ctx, artA, w * 0.54, y, w * 0.42, ph, scale, 'cover');
+      drawArt(ctx, artB, w * 0.04, y, w * 0.42, ph, scale, fit);
+      drawArt(ctx, artA, w * 0.54, y, w * 0.42, ph, scale, fit);
     }
-  }, [artA, artB, artWrap, wrapAll, scale]);
+  }, [artA, artB, artWrap, wrapAll, scale, fit]);
 
   const handle = useMemo(() => new CatmullRomCurve3([
     [R - 0.08, H * 0.3], [R + 0.3, H * 0.315], [R + 0.6, H * 0.26], [R + 0.7, H * 0.08],

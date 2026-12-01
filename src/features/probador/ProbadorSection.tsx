@@ -4,8 +4,12 @@ import { useUploads } from './lib/useUploads';
 import { useDefaultArt } from './lib/defaultArt';
 import { buildTryOnMessage, isNamedInner } from './lib/buildTryOnMessage';
 import { hasWebGL } from './lib/webgl';
-import type { Art } from './lib/art';
-import { whatsappLink, lowerFirst } from '@/shared/lib/whatsapp';
+import type { Art, FitMode } from './lib/art';
+import { TeePlacement } from './placement/TeePlacement';
+import { Modal } from '@/shared/ui/Modal';
+import { CloseIcon } from '@/shared/ui/icons';
+import { DEFAULT_PLACEMENTS, placeOf, placementLine, sizeText, withAspect, type Face, type Placements } from './placement/teePlacement';
+import { whatsappLink } from '@/shared/lib/whatsapp';
 import { UploadIcon } from '@/shared/ui/icons';
 import './probador.css';
 
@@ -25,6 +29,10 @@ export function ProbadorSection({ request }: Props) {
   const [rots, setRots] = useState<Record<string, number>>(() => Object.fromEntries(PRODUCTS.map((p) => [p.id, p.initialRot])));
   const [orient, setOrient] = useState<Record<string, Orientation>>({ rompecabezas: 'horizontal', aluminio: 'horizontal' });
   const [dragging, setDragging] = useState(false);
+  const [placements, setPlacements] = useState<Placements>(DEFAULT_PLACEMENTS);
+  const [teeFace, setTeeFace] = useState<Face>('frente');
+  const [sizesOpen, setSizesOpen] = useState(false);
+  const [fits, setFits] = useState<Record<string, FitMode>>({});
   const drag = useRef<{ x: number; rot: number; id: number; moved: boolean } | null>(null);
   const [webgl] = useState(hasWebGL);
   const { imgs, error, setError, store, remove } = useUploads();
@@ -51,8 +59,20 @@ export function ProbadorSection({ request }: Props) {
     return defaultArt;
   }, [imgs, pid, isSame, defaultArt]);
 
+  const fit: FitMode = fits[pid] ?? 'contain';
+  const teeSlot = (f: Face) => (f === 'frente' ? 'frente' : 'espalda');
+  const defaultUrl = useMemo(() => {
+    const c = defaultArt?.src as HTMLCanvasElement | undefined;
+    return c && 'toDataURL' in c ? c.toDataURL('image/png') : null;
+  }, [defaultArt]);
+  const teePreviewUrl = (f: Face) => imgs[keyFor(teeSlot(f))]?.url ?? defaultUrl;
+  const pickTeeFace = (f: Face) => { setTeeFace(f); setRot('camiseta', f === 'frente' ? 0 : 180); };
+
   const filled = cur.slots.filter((s) => imgs[keyFor(s.id)]).map((s) => s.label);
-  const message = buildTryOnMessage({ product: cur, filledSlots: filled, multi, same: isSame, wrapAll, mugInner, orientation: canOrient ? orientation : undefined });
+  const baseMessage = buildTryOnMessage({ product: cur, filledSlots: filled, multi, same: isSame, wrapAll, mugInner, orientation: canOrient ? orientation : undefined });
+  const message = pid === 'camiseta'
+    ? `${baseMessage}\n${placementLine('frente', placements.frente)}\n${placementLine('espalda', placements.espalda)}`
+    : baseMessage;
 
   const rows = (isSame ? [{ id: 'todas', label: 'Todas las caras', rot: undefined as number | undefined }] : cur.slots).map((s) => {
     const key = `${pid}:${s.id}`;
@@ -122,7 +142,18 @@ export function ProbadorSection({ request }: Props) {
                     onChange={(e) => {
                       const f = e.target.files?.[0];
                       e.target.value = '';
-                      store(s.key, f, typeof s.rot === 'number' ? () => setRot(pid, s.rot!) : undefined);
+                      store(s.key, f, (art) => {
+                        if (typeof s.rot === 'number') setRot(pid, s.rot!);
+                        if (pid === 'camiseta' && art) {
+                          const faces: Face[] = s.id === 'todas' ? ['frente', 'espalda'] : [s.id as Face];
+                          setPlacements((pl) => {
+                            const next = { ...pl };
+                            faces.forEach((fc) => { next[fc] = withAspect(pl[fc], art.w / Math.max(1, art.h)); });
+                            return next;
+                          });
+                          if (s.id !== 'todas') setTeeFace(s.id as Face);
+                        }
+                      });
                     }}
                   />
                 </label>
@@ -133,10 +164,34 @@ export function ProbadorSection({ request }: Props) {
           {error && <p role="alert" className="tryon__error">{error}</p>}
         </div>
 
-        <div className="tryon__group">
-          <label htmlFor="tamano" className="mono-label" style={{ color: 'var(--eyebrow)' }}>{`3 · AJUSTA EL TAMAÑO · ${scale}%`}</label>
-          <input id="tamano" type="range" min={60} max={160} step={5} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="tryon__range" />
-        </div>
+        {pid === 'camiseta' ? (
+          <div className="tryon__group">
+            <span className="mono-label" style={{ color: 'var(--eyebrow)' }}>3 · MEDIDAS DEL ESTAMPADO</span>
+            <div className="sizes">
+              {(['frente', 'espalda'] as Face[]).map((f) => (
+                <button key={f} type="button" className="sizes__row" onClick={() => { pickTeeFace(f); setSizesOpen(true); }}>
+                  <span className="sizes__face">{f === 'frente' ? 'Frente' : 'Espalda'}</span>
+                  <strong>{sizeText(placements[f])}</strong>
+                  <span className="sizes__place">{placeOf(placements[f], f)}</span>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="btn btn--lg btn--outline-primary" onClick={() => setSizesOpen(true)}>Elegir medidas y ubicación</button>
+          </div>
+        ) : (
+          <div className="tryon__group">
+            <span className="mono-label" style={{ color: 'var(--eyebrow)' }}>3 · AJUSTA LA IMAGEN</span>
+            <div role="group" aria-label="Cómo se acomoda la imagen" className="tryon__grid2">
+              {([['contain', 'Ver toda la imagen', 'No se recorta nada'], ['cover', 'Llenar todo', 'Cubre todo, puede recortar bordes']] as const).map(([id, label, hint]) => (
+                <button key={id} type="button" className="chip tryon__mode" aria-pressed={fit === id} onClick={() => setFits((m) => ({ ...m, [pid]: id }))}>
+                  <span>{label}</span><small>{hint}</small>
+                </button>
+              ))}
+            </div>
+            <label htmlFor="tamano" className="mono-label" style={{ color: 'var(--eyebrow)' }}>{`TAMAÑO · ${scale}%`}</label>
+            <input id="tamano" type="range" min={40} max={160} step={5} value={scale} onChange={(e) => setScale(Number(e.target.value))} className="tryon__range" />
+          </div>
+        )}
 
         {canOrient && (
           <div className="tryon__group">
@@ -165,6 +220,31 @@ export function ProbadorSection({ request }: Props) {
           </div>
         )}
 
+        {sizesOpen && pid === 'camiseta' && (
+          <Modal onClose={() => setSizesOpen(false)} labelledBy="medidas-titulo" closeLabel="Cerrar medidas" maxWidth={900}>
+            <div className="sizes-dlg">
+              <div className="sizes-dlg__head">
+                <div>
+                  <h2 id="medidas-titulo">Medidas y ubicación</h2>
+                  <p>Arrastra el recuadro para moverlo y el punto de la esquina para cambiar el tamaño.</p>
+                </div>
+                <button type="button" className="close-btn" aria-label="Cerrar" onClick={() => setSizesOpen(false)}><CloseIcon /></button>
+              </div>
+              <TeePlacement
+                face={teeFace}
+                onFace={pickTeeFace}
+                value={placements[teeFace]}
+                onChange={(np) => setPlacements((pl) => ({ ...pl, [teeFace]: np }))}
+                previewUrl={teePreviewUrl(teeFace)}
+              />
+              <div className="sizes-dlg__foot">
+                <span>{placementLine('frente', placements.frente)} · {placementLine('espalda', placements.espalda)}</span>
+                <button type="button" className="btn btn--lg btn--primary" onClick={() => setSizesOpen(false)}>Listo, ver en 3D</button>
+              </div>
+            </div>
+          </Modal>
+        )}
+
         <p className="tryon__tip">{cur.tip}</p>
         <a href={whatsappLink(message)} target="_blank" rel="noopener" className="btn btn--lg btn--secondary">{`Pedir ${cur.name} por WhatsApp`}</a>
       </div>
@@ -174,13 +254,6 @@ export function ProbadorSection({ request }: Props) {
         <div className="studio" aria-hidden="true"><span /><span /><span /><span /><span /></div>
         <div className="tryon__bar">
           <span className="mono-label" style={{ color: '#D6D6DE' }}>{`VISTA PREVIA 3D · ${cur.label.toUpperCase()}`}</span>
-          <div role="group" aria-label="Girar" className="tryon__views">
-            {views.map((v) => (
-              <button key={v.id} type="button" className="btn btn--ghost-white tryon__vbtn" onClick={() => setRot(pid, v.rot!)}>{`Ver ${lowerFirst(v.label)}`}</button>
-            ))}
-            <button type="button" className="btn btn--ghost-white tryon__ibtn" aria-label="Girar a la izquierda" onClick={() => setRot(pid, rot - 45)}>↺</button>
-            <button type="button" className="btn btn--ghost-white tryon__ibtn" aria-label="Girar a la derecha" onClick={() => setRot(pid, rot + 45)}>↻</button>
-          </div>
         </div>
         <div
           className="tryon__canvas"
@@ -194,13 +267,22 @@ export function ProbadorSection({ request }: Props) {
         >
           {webgl ? (
             <Suspense fallback={<p className="tryon__loading">Cargando vista 3D…</p>}>
-              <TryOnPreview product={pid} art={artFor} scale={scale / 100} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} />
+              <TryOnPreview product={pid} art={artFor} scale={scale / 100} fit={fit} placements={placements} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} />
             </Suspense>
           ) : (
             <p className="tryon__loading">Tu navegador no puede mostrar la vista 3D. Igual puedes subir tu imagen y pedirlo por WhatsApp.</p>
           )}
         </div>
-        <p className="tryon__hint">ARRASTRA PARA GIRAR</p>
+        <div className="tryon__dock">
+          <p className="tryon__hint">ARRASTRA PARA GIRAR</p>
+          <div role="group" aria-label="Girar la vista" className="viewbar">
+            <button type="button" className="viewbar__btn viewbar__btn--icon" aria-label="Girar a la izquierda" onClick={() => setRot(pid, rot - 45)}>↺</button>
+            {views.map((v) => (
+              <button key={v.id} type="button" className="viewbar__btn" onClick={() => (pid === 'camiseta' ? pickTeeFace(v.id as Face) : setRot(pid, v.rot!))}>{v.short ?? v.label}</button>
+            ))}
+            <button type="button" className="viewbar__btn viewbar__btn--icon" aria-label="Girar a la derecha" onClick={() => setRot(pid, rot + 45)}>↻</button>
+          </div>
+        </div>
       </div>
     </div>
   );

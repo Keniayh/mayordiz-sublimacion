@@ -1,9 +1,9 @@
 import { RoundedBox } from '@react-three/drei';
-import { drawArt, puzzlePath, type Art } from '../lib/art';
+import { drawArt, type FitMode, puzzlePath, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 import type { Orientation } from '../products';
 
-type Props = { art: Art | null; scale: number; orientation: Orientation };
+type Props = { art: Art | null; scale: number; orientation: Orientation; fit: FitMode };
 
 /**
  * Rompecabezas de sublimación tamaño carta/A4: 120 fichas (12 × 10), tablero de cartón
@@ -13,7 +13,7 @@ const T = 0.06;
 const LONG = 2.5, SHORT = 1.77;          // proporción A4
 const COLS_LONG = 12, ROWS_SHORT = 10;
 
-export function Puzzle({ art, scale, orientation }: Props) {
+export function Puzzle({ art, scale, orientation, fit }: Props) {
   const vertical = orientation === 'vertical';
   const cols = vertical ? ROWS_SHORT : COLS_LONG, rows = vertical ? COLS_LONG : ROWS_SHORT;
   const w = vertical ? SHORT : LONG, h = vertical ? LONG : SHORT;
@@ -23,7 +23,7 @@ export function Puzzle({ art, scale, orientation }: Props) {
   const tex = useCanvasTexture(cw, ch, (ctx, W, H) => {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
-    drawArt(ctx, art, 0, 0, W, H, scale, 'cover');
+    drawArt(ctx, art, 0, 0, W, H, scale, fit);
     puzzlePath(ctx, cols, rows, W / cols, H / rows);
     ctx.strokeStyle = 'rgba(40,38,50,0.16)'; // líneas suaves, como el corte real
     ctx.lineWidth = 2;
@@ -35,7 +35,7 @@ export function Puzzle({ art, scale, orientation }: Props) {
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
-  }, [art, scale, orientation]);
+  }, [art, scale, orientation, fit]);
 
   // Relieve de las fichas: mapa de alturas aparte (las ranuras quedan hundidas)
   const bump = useCanvasTexture(Math.round(cw / 2), Math.round(ch / 2), (ctx, W, H) => {

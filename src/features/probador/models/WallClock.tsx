@@ -1,10 +1,10 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import { drawArt, type Art } from '../lib/art';
+import { drawArt, type FitMode, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 
-type Props = { art: Art | null; scale: number };
+type Props = { art: Art | null; scale: number; fit: FitMode };
 
 const R = 1.45;
 const T = 0.08;
@@ -20,12 +20,12 @@ function Hand({ length, width, color, z, refObj }: { length: number; width: numb
   );
 }
 
-export function WallClock({ art, scale }: Props) {
+export function WallClock({ art, scale, fit }: Props) {
   const tex = useCanvasTexture(900, 900, (ctx, w, h) => {
     ctx.fillStyle = '#EEF0F3'; // fondo blanco grisáceo
     ctx.fillRect(0, 0, w, h);
-    drawArt(ctx, art, 0, 0, w, h, scale, 'cover');
-  }, [art, scale]);
+    drawArt(ctx, art, 0, 0, w, h, scale, fit);
+  }, [art, scale, fit]);
 
   const hour = useRef<Group>(null);
   const minute = useRef<Group>(null);

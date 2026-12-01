@@ -1,6 +1,6 @@
 export type ProbadorId = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared';
 
-export type Slot = { id: string; label: string; rot?: number };
+export type Slot = { id: string; label: string; rot?: number; short?: string };
 
 export type ProbadorProduct = {
   id: ProbadorId;
@@ -35,7 +35,7 @@ export const PRODUCTS: ProbadorProduct[] = [
   },
   {
     id: 'led', label: 'Reloj LED', name: 'este reloj LED', initialRot: -36,
-    slots: [{ id: 'arriba', label: 'Arriba', rot: -36 }, { id: 'izquierda', label: 'Lado izquierdo', rot: 60 }, { id: 'derecha', label: 'Lado derecho', rot: -60 }],
+    slots: [{ id: 'arriba', label: 'Arriba', rot: -36 }, { id: 'izquierda', label: 'Lado izquierdo', short: 'Izquierda', rot: 60 }, { id: 'derecha', label: 'Lado derecho', short: 'Derecha', rot: -60 }],
     tip: 'El cubo cambia de color y lleva 3 fotos: arriba y en los dos lados. La pantalla va al frente.'
   },
   {

@@ -3,27 +3,42 @@ import { Decal, useGLTF } from '@react-three/drei';
 import type { Mesh, MeshStandardMaterial } from 'three';
 import { drawArt, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
+import { BODY_LENGTH, heightOf, type Placement, type Placements } from '../placement/teePlacement';
 
-type Props = { front: Art | null; back: Art | null; scale: number };
+type Props = { front: Art | null; back: Art | null; placements: Placements };
 
 /**
  * Camiseta con modelo 3D real (shirt_baked.glb, MIT; diseño de Anderson Mancini y Paul Henschel,
  * tomado de github.com/Starklord17/threejs-t-shirt). Trae sus propios mapas:
  * normal (tejido y pliegues) y oclusión ambiental (sombras de los pliegues).
- * El diseño va encima como «decal», que se proyecta siguiendo la forma de la tela.
+ * El diseño va encima como «decal», que se proyecta siguiendo la forma de la tela,
+ * en el lugar y del tamaño que la persona eligió en la plantilla (en cm).
  */
 // En la vista previa de Claude no se sirven .glb: ahí se usa la misma malla en formato glTF (JSON).
 const MODEL_URL = `${import.meta.env.BASE_URL}${import.meta.env.VITE_SHIRT_MODEL || "models/shirt_baked.glb"}`;
 
-// Zonas de impresión en unidades del modelo (la camiseta mide ≈ 0,55 de ancho)
-const FRONT = { pos: [0, 0.03, 0.12] as const, w: 0.2, h: 0.25 };
-const BACK = { pos: [0, 0.05, -0.12] as const, w: 0.22, h: 0.29 };
+// Medidas del modelo (unidades del archivo): torso ≈ 0,29 de ancho (50 cm),
+// cuello del frente en y = 0,216, cuello de la espalda en y = 0,255, ruedo en y = −0,352.
+const S = 0.0059;                                   // unidades por cm (ancho)
+const SV = (0.216 + 0.352) / BODY_LENGTH;           // unidades por cm (largo)
+const NECK = { frente: 0.216, espalda: 0.255 };
 
-function usePrint(art: Art | null, scale: number, w: number, h: number) {
-  return useCanvasTexture(800, Math.round(800 * h / w), (ctx, cw, ch) => drawArt(ctx, art, 0, 0, cw, ch, scale, 'contain'), [art, scale]);
+function decalOf(p: Placement, face: 'frente' | 'espalda') {
+  const h = heightOf(p);
+  const y = NECK[face] - (p.top + h / 2) * SV;
+  return {
+    position: [p.cx * S, y, face === 'frente' ? 0.12 : -0.12] as [number, number, number],
+    rotation: [0, face === 'frente' ? 0 : Math.PI, 0] as [number, number, number],
+    scale: [p.w * S, h * S, 0.14] as [number, number, number]
+  };
 }
 
-export function Tee({ front, back, scale }: Props) {
+function usePrint(art: Art | null, p: Placement) {
+  const W = 800, H = Math.max(40, Math.round(800 / p.aspect));
+  return useCanvasTexture(W, H, (ctx, cw, ch) => drawArt(ctx, art, 0, 0, cw, ch, 1, 'contain'), [art, p.aspect]);
+}
+
+export function Tee({ front, back, placements }: Props) {
   const { nodes, materials } = useGLTF(MODEL_URL) as unknown as {
     nodes: { T_Shirt_male: Mesh };
     materials: { lambert1: MeshStandardMaterial };
@@ -39,16 +54,18 @@ export function Tee({ front, back, scale }: Props) {
   }, [materials]);
   useEffect(() => () => fabric.dispose(), [fabric]);
 
-  const frontTex = usePrint(front, scale, FRONT.w, FRONT.h);
-  const backTex = usePrint(back, scale, BACK.w, BACK.h);
+  const frontTex = usePrint(front, placements.frente);
+  const backTex = usePrint(back, placements.espalda);
+  const f = decalOf(placements.frente, 'frente');
+  const b = decalOf(placements.espalda, 'espalda');
 
   return (
     <group scale={4.6} position={[0, 0.25, 0]}>
       <mesh geometry={nodes.T_Shirt_male.geometry} material={fabric} castShadow receiveShadow dispose={null}>
-        <Decal position={FRONT.pos} rotation={[0, 0, 0]} scale={[FRONT.w, FRONT.h, 0.12]}>
+        <Decal key={`f-${f.scale.join()}-${f.position.join()}`} position={f.position} rotation={f.rotation} scale={f.scale}>
           <meshStandardMaterial map={frontTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} />
         </Decal>
-        <Decal position={BACK.pos} rotation={[0, Math.PI, 0]} scale={[BACK.w, BACK.h, 0.12]}>
+        <Decal key={`b-${b.scale.join()}-${b.position.join()}`} position={b.position} rotation={b.rotation} scale={b.scale}>
           <meshStandardMaterial map={backTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} />
         </Decal>
       </mesh>

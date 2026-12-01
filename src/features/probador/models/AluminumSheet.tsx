@@ -1,13 +1,13 @@
 import { RoundedBox } from '@react-three/drei';
-import { drawArt, roundRectPath, type Art } from '../lib/art';
+import { drawArt, type FitMode, roundRectPath, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 import type { Orientation } from '../products';
 
-type Props = { art: Art | null; scale: number; orientation: Orientation };
+type Props = { art: Art | null; scale: number; orientation: Orientation; fit: FitMode };
 
 const T = 0.04;
 
-export function AluminumSheet({ art, scale, orientation }: Props) {
+export function AluminumSheet({ art, scale, orientation, fit }: Props) {
   const vertical = orientation === 'vertical';
   const w = vertical ? 1.8 : 2.7, h = vertical ? 2.7 : 1.8;
   const px = 300;
@@ -26,9 +26,9 @@ export function AluminumSheet({ art, scale, orientation }: Props) {
     ctx.globalAlpha = 0.06;
     for (let y = 0; y < ch; y += 2) { ctx.fillStyle = y % 4 ? '#FFFFFF' : '#8A8F97'; ctx.fillRect(0, y, cw, 1); }
     ctx.globalAlpha = 1;
-    drawArt(ctx, art, 0, 0, cw, ch, scale, 'cover');
+    drawArt(ctx, art, 0, 0, cw, ch, scale, fit);
     ctx.restore();
-  }, [art, scale, orientation]);
+  }, [art, scale, orientation, fit]);
 
   const screw = (x: number, y: number) => (
     <mesh key={`${x}${y}`} position={[x, y, T / 2 + 0.012]} rotation={[Math.PI / 2, 0, 0]}>

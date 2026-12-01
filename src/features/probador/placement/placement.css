@@ -1,0 +1,28 @@
+.place{display:flex;flex-direction:column;gap:12px}
+.place__tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.place__tabs .chip{min-height:48px;text-align:center}
+.place__readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.place__readout strong{font-family:var(--font-display);font-weight:400;font-size:36px;line-height:1}
+.place__readout span{font-weight:700;color:var(--ink-2)}
+.place__board{background:var(--surface-2);border:1px solid var(--line);padding:10px;display:flex;justify-content:center}
+.place__board svg{width:100%;max-width:360px;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.place__zone{font-family:var(--font-mono);font-size:6px;font-weight:700;fill:#8C88A0}
+.place__move{cursor:move}
+.place__resize{cursor:nwse-resize}
+.place__presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.place__label{color:var(--eyebrow)}
+.place__where{display:flex;flex-wrap:wrap;gap:6px}
+.place__btn{min-height:44px;padding:0 12px;font-size:14px}
+/* En la ventana de medidas: plantilla a la izquierda y controles a la derecha */
+@media (min-width:761px){
+  .sizes-dlg .place{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"tabs tabs" "board readout" "board presets" "board label" "board range" "board where" "board tip";column-gap:24px;row-gap:12px;align-items:start}
+  .sizes-dlg .place__tabs{grid-area:tabs}
+  .sizes-dlg .place__board{grid-area:board;align-self:stretch}
+  .sizes-dlg .place__board svg{max-width:420px}
+  .sizes-dlg .place__readout{grid-area:readout}
+  .sizes-dlg .place__presets{grid-area:presets}
+  .sizes-dlg .place__label{grid-area:label}
+  .sizes-dlg .tryon__range{grid-area:range}
+  .sizes-dlg .place__where{grid-area:where}
+  .sizes-dlg .tryon__tip{grid-area:tip}
+}
