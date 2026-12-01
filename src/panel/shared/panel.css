@@ -8,6 +8,8 @@
 .ph__logo{font-family:var(--font-display);font-size:24px;line-height:1}
 .ph__tag{font-size:15px;color:#C9C9D4}
 .ph__nav{display:flex;flex-wrap:wrap;gap:8px}
+.ph__btn{background:transparent;cursor:pointer;font-family:inherit}
+.ph__mobexit{display:flex;align-items:center;min-height:52px;border:0;background:transparent;color:#fff;font-weight:800;font-size:18px;padding:0;cursor:pointer;text-align:left}
 .panel .ph__btn,.panel .ph__back{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid #3A3A46;color:#F4F4F6;font-weight:700;font-size:15px;text-decoration:none}
 .panel .ph__back{border:0;padding:0}
 .ph__burger{display:none;width:48px;height:48px;place-items:center;border:2px solid #4A465E;background:transparent;cursor:pointer}
@@ -40,3 +42,4 @@
 .p-filter[aria-pressed="true"]{border-color:#16161D;background:#16161D;color:#fff}
 .p-toast{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:#16161D;color:#F4F4F6}
 .p-toast button{min-height:44px;padding:0 16px;border:2px solid #F4F4F6;background:transparent;color:#F4F4F6;font-weight:800;font-size:15px;cursor:pointer}
+.p-alert{margin:0;padding:14px 18px;background:#FFE8EF;border:1px solid #F3A6BD;color:#8A0D3C;font-weight:600;line-height:1.45}

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { SITE } from '@/shared/config/site';
 import { Link } from 'react-router-dom';
 import { PlusIcon } from '@/shared/ui/icons';
 import { PanelHeader } from '../../shared/PanelHeader';
@@ -17,20 +18,35 @@ export function ProductListPage() {
   const [items, setItems] = useState<PanelProduct[]>([]);
   const [filter, setFilter] = useState<Status | 'todos'>('todos');
   const [q, setQ] = useState('');
-  const [confirm, setConfirm] = useState<number | null>(null);
+  const [confirm, setConfirm] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; undo: PanelProduct[] } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState<string | null>(null);
 
-  const reload = useCallback(() => listProducts(store).then(setItems), [store]);
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try { setItems(await listProducts(store)); setError(''); }
+    catch (e) { setItems([]); setError((e as Error).message); }
+    finally { setLoading(false); }
+  }, [store]);
   useEffect(() => { reload(); }, [reload]);
 
   const change = async (it: PanelProduct, status: Status, text: string) => {
     const before = items.filter((x) => x.id === it.id);
-    await setStatus(it.id, status);
-    setConfirm(null);
-    setToast({ text, undo: before });
-    reload();
+    setBusy(it.id);
+    try {
+      await setStatus(it.store, it.id, status);
+      setConfirm(null);
+      setToast({ text, undo: before });
+      await reload();
+    } catch (e) { setError((e as Error).message); }
+    finally { setBusy(null); }
   };
-  const undo = async () => { if (toast) { await restore(toast.undo); setToast(null); reload(); } };
+  const undo = async () => {
+    if (!toast) return;
+    try { await restore(toast.undo); setToast(null); await reload(); } catch (e) { setError((e as Error).message); }
+  };
 
   const count = (k: Status | 'todos') => items.filter((it) => k === 'todos' || it.status === k).length;
   const query = q.trim().toLowerCase();
@@ -51,7 +67,9 @@ export function ProductListPage() {
             <h1 className="p-h1">Hola, Adriana</h1>
             <p className="p-sub">{store === 'sub' ? 'Estás viendo los productos de la tienda de sublimación.' : 'Estás viendo los productos de la tienda de pijamas.'}</p>
           </div>
-          <Link to="/productos/nuevo" className="p-btn p-btn--primary"><PlusIcon />Agregar un producto nuevo</Link>
+          {store === 'sub'
+            ? <Link to="/productos/nuevo" className="p-btn p-btn--primary"><PlusIcon />Agregar un producto nuevo</Link>
+            : <a href={`${SITE.pijamasUrl}admin/`} target="_blank" rel="noopener" className="p-btn p-btn--primary"><PlusIcon />Agregar en el panel de pijamas</a>}
         </div>
 
         <div role="group" aria-label="Mostrar productos" className="plist__filters">
@@ -63,6 +81,9 @@ export function ProductListPage() {
         <label className="p-field">Buscar un producto
           <input type="search" placeholder="Escribe el nombre, por ejemplo: pocillo" value={q} onChange={(e) => setQ(e.target.value)} />
         </label>
+
+        {error && <p role="alert" className="p-alert">{error}</p>}
+        {loading && <p className="p-sub">Cargando productos…</p>}
 
         {toast && (
           <div role="status" className="p-toast">
@@ -76,22 +97,24 @@ export function ProductListPage() {
             const b = BADGE[it.status];
             return (
               <li key={it.id} className="prow">
-                <div className="prow__photo" aria-hidden="true">FOTO</div>
+                <div className="prow__photo" aria-hidden="true">{it.cover ? <img src={it.cover} alt="" /> : 'FOTO'}</div>
                 <div className="prow__info">
                   <strong>{it.name}</strong>
                   <span>{it.category}</span>
                   <span className="prow__badge" style={{ background: b.bg, color: b.fg }}><i style={{ background: b.fg }} />{b.text}</span>
                 </div>
                 <div className="prow__actions">
-                  <Link to={`/productos/${it.id}`} className="p-btn p-btn--dark">Editar</Link>
+                  {it.store === 'sub'
+                    ? <Link to={`/productos/${it.id}`} className="p-btn p-btn--dark">Editar</Link>
+                    : <a href={`${SITE.pijamasUrl}admin/`} target="_blank" rel="noopener" className="p-btn p-btn--dark">Editar en pijamas</a>}
                   {it.status !== 'archivado' && (
-                    <button type="button" className="p-btn" onClick={() => it.status === 'agotado'
+                    <button type="button" className="p-btn" disabled={busy === it.id} onClick={() => it.status === 'agotado'
                       ? change(it, 'tienda', `Listo: «${it.name}» se vende de nuevo.`)
                       : change(it, 'agotado', `Listo: «${it.name}» aparece como agotado.`)}>
                       {it.status === 'agotado' ? 'Ya hay de nuevo' : 'Marcar agotado'}
                     </button>
                   )}
-                  <button type="button" className="p-btn p-btn--soft" onClick={() => it.status === 'archivado'
+                  <button type="button" className="p-btn p-btn--soft" disabled={busy === it.id} onClick={() => it.status === 'archivado'
                     ? change(it, 'tienda', `Listo: «${it.name}» se ve otra vez en la tienda.`)
                     : setConfirm(it.id)}>
                     {it.status === 'archivado' ? 'Volver a mostrar' : 'Archivar'}
@@ -110,7 +133,7 @@ export function ProductListPage() {
             );
           })}
         </ul>
-        {visible.length === 0 && <p className="plist__empty">No hay productos aquí. Cambia el filtro o agrega uno nuevo.</p>}
+        {!loading && !error && visible.length === 0 && <p className="plist__empty">No hay productos aquí. Cambia el filtro o agrega uno nuevo.</p>}
       </main>
     </div>
   );

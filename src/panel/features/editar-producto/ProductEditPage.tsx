@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import type { TryOnModel } from '@/features/catalogo';
+import type { CategoryId, TryOnModel } from '@/features/catalogo';
 import { PanelHeader } from '../../shared/PanelHeader';
-import { getProduct, saveProduct, type PanelProduct } from '../productos/api';
+import { getProduct, saveProduct, SUB_CATEGORIES, type PanelPhoto } from '../productos/api';
 import { RemoveBackgroundDialog } from './RemoveBackgroundDialog';
 import './editar.css';
 
-type Photo = { id: number; url?: string; clean: boolean };
-
-const CATEGORIES = ['Pocillos', 'Camisetas', 'Rompecabezas', 'Láminas de aluminio', 'Relojes'];
 const MODELS: [TryOnModel, string][] = [['camiseta', 'Camiseta'], ['pocillo', 'Pocillo'], ['rompecabezas', 'Rompecabezas'], ['aluminio', 'Lámina'], ['led', 'Reloj LED'], ['pared', 'Reloj de pared'], ['ninguno', 'No va en el probador']];
 const SWITCHES = [
   ['tienda', 'Se ve en la tienda', 'Si lo apagas, el producto queda guardado pero los clientes no lo ven.'],
@@ -16,27 +13,38 @@ const SWITCHES = [
   ['destacado', 'Destacarlo', 'Aparece de primero en el catálogo.']
 ] as const;
 
-type Form = Omit<PanelProduct, 'id' | 'status' | 'store'>;
-const EMPTY: Form = { name: '', category: 'Pocillos', description: '', price: '', wholesalePrice: '', wholesaleFrom: '', size: '', material: '', leadTime: '', model: 'pocillo', featured: false };
+type Form = {
+  name: string; categoryId: CategoryId; description: string; price: string; wholesalePrice: string; wholesaleFrom: string;
+  size: string; material: string; leadTime: string; model: TryOnModel;
+};
+const EMPTY: Form = { name: '', categoryId: 'pocillos', description: '', price: '', wholesalePrice: '', wholesaleFrom: '', size: '', material: '', leadTime: '', model: 'pocillo' };
 
 export function ProductEditPage() {
   const { id } = useParams();
   const nav = useNavigate();
-  const editing = id ? Number(id) : null;
+  const editing = id ?? null;
   const [form, setForm] = useState<Form>(EMPTY);
   const [sw, setSw] = useState({ tienda: true, agotado: false, destacado: false });
-  const [photos, setPhotos] = useState<Photo[]>([{ id: 1, clean: false }, { id: 2, clean: true }, { id: 3, clean: false }]);
-  const [bgFor, setBgFor] = useState<number | null>(null);
+  const [photos, setPhotos] = useState<PanelPhoto[]>([]);
+  const [removed, setRemoved] = useState<PanelPhoto[]>([]);
+  const [bgFor, setBgFor] = useState<string | null>(null);
   const [saved, setSaved] = useState('');
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState(false);
 
   useEffect(() => {
     if (!editing) return;
     getProduct(editing).then((p) => {
-      if (!p) return;
-      setForm({ ...EMPTY, ...p });
+      if (!p) { setError('No encontramos este producto. Puede que lo hayan borrado.'); return; }
+      setForm({
+        name: p.name, categoryId: p.categoryId ?? 'pocillos', description: p.description ?? '', price: p.price ?? '',
+        wholesalePrice: p.wholesalePrice ?? '', wholesaleFrom: p.wholesaleFrom ?? '', size: p.size ?? '',
+        material: p.material ?? '', leadTime: p.leadTime ?? '', model: p.model ?? 'ninguno'
+      });
+      setPhotos(p.photos ?? []);
       setSw({ tienda: p.status !== 'archivado', agotado: p.status === 'agotado', destacado: Boolean(p.featured) });
-    });
+    }).catch((e) => setError((e as Error).message));
   }, [editing]);
 
   const field = (key: keyof Form) => ({
@@ -46,7 +54,7 @@ export function ProductEditPage() {
 
   const addPhotos = (files: FileList | null) => {
     if (!files) return;
-    const next = Array.from(files).filter((f) => /^image\//.test(f.type)).map((f, i) => ({ id: Date.now() + i, url: URL.createObjectURL(f), clean: false }));
+    const next = Array.from(files).filter((f) => /^image\/(png|jpeg|webp)$/.test(f.type)).map((f, i) => ({ id: `new-${Date.now()}-${i}`, url: URL.createObjectURL(f), file: f, clean: false }));
     setPhotos((p) => [...p, ...next]);
     setSaved('');
   };
@@ -54,9 +62,15 @@ export function ProductEditPage() {
   const save = async () => {
     if (!form.name.trim()) { setNameError(true); document.getElementById('p-nombre')?.focus(); return; }
     const status = !sw.tienda ? 'archivado' : sw.agotado ? 'agotado' : 'tienda';
-    await saveProduct({ ...form, id: editing ?? undefined, store: 'sub', status, featured: sw.destacado });
-    setSaved('Guardado. Ya aparece en tu tienda.');
-    if (!editing) setTimeout(() => nav('/productos'), 900);
+    setSaving(true); setError(''); setSaved('Guardando… (las fotos pueden tardar un poco)');
+    try {
+      await saveProduct({ ...form, id: editing ?? undefined, status, featured: sw.destacado, photos, removedPhotos: removed });
+      setSaved(sw.tienda ? 'Guardado. Ya aparece en tu tienda.' : 'Guardado. Está oculto en la tienda.');
+      setTimeout(() => nav('/productos'), 900);
+    } catch (e) {
+      setSaved('');
+      setError((e as Error).message);
+    } finally { setSaving(false); }
   };
 
   return (
@@ -79,7 +93,7 @@ export function ProductEditPage() {
             {photos.map((ph, i) => (
               <div key={ph.id} className="photo" data-main={i === 0}>
                 <div className="photo__img" data-clean={ph.clean}>
-                  {ph.url ? <img src={ph.url} alt="" /> : <div className="photo__mock" aria-hidden="true" />}
+                  <img src={ph.url} alt="" />
                   {i === 0 && <span className="photo__tag photo__tag--main">Principal</span>}
                   {ph.clean && <span className="photo__tag photo__tag--clean">Sin fondo</span>}
                 </div>
@@ -87,12 +101,13 @@ export function ProductEditPage() {
                   <button type="button" className="p-btn p-btn--dark" onClick={() => setBgFor(ph.id)}>{ph.clean ? 'Ajustar el fondo' : 'Quitar fondo'}</button>
                   <div>
                     <button type="button" className="p-btn p-btn--soft" disabled={i === 0} onClick={() => setPhotos((p) => [ph, ...p.filter((x) => x.id !== ph.id)])}>Poner primera</button>
-                    <button type="button" className="p-btn p-btn--danger" onClick={() => setPhotos((p) => p.filter((x) => x.id !== ph.id))}>Quitar</button>
+                    <button type="button" className="p-btn p-btn--danger" onClick={() => { setPhotos((p) => p.filter((x) => x.id !== ph.id)); if (ph.path) setRemoved((r) => [...r, ph]); setSaved(''); }}>Quitar</button>
                   </div>
                 </div>
               </div>
             ))}
           </div>
+          {photos.length === 0 && <p className="p-help">Todavía no hay fotos. Sin foto, en la tienda se ve un recuadro gris.</p>}
         </section>
 
         <section className="p-card">
@@ -103,9 +118,8 @@ export function ProductEditPage() {
           </label>
           <div className="cat-row">
             <label className="p-field">Categoría
-              <select {...field('category')}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+              <select {...field('categoryId')}>{SUB_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
             </label>
-            <button type="button" className="p-btn">+ Crear categoría nueva</button>
           </div>
           <label className="p-field">Descripción
             <textarea rows={3} placeholder="Cuenta cómo es: colores, para qué sirve, qué la hace especial." {...field('description')} />
@@ -155,12 +169,13 @@ export function ProductEditPage() {
         </section>
       </main>
 
+      {error && <div className="p-main p-main--narrow" style={{ paddingTop: 0, paddingBottom: 0 }}><p role="alert" className="p-alert">{error}</p></div>}
       <div className="savebar">
         <div>
           <span role="status">{saved}</span>
           <div>
             <Link to="/productos" className="p-btn">Cancelar</Link>
-            <button type="button" className="p-btn p-btn--primary" onClick={save}>Guardar producto</button>
+            <button type="button" className="p-btn p-btn--primary" onClick={save} disabled={saving}>{saving ? 'Guardando…' : 'Guardar producto'}</button>
           </div>
         </div>
       </div>

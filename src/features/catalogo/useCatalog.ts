@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fetchProducts } from './api';
+import { fetchCatalog } from './api';
 import type { CategoryId, Product } from './types';
 import { MOBILE_QUERY, useMediaQuery } from '@/shared/lib/useMediaQuery';
 
@@ -9,6 +9,7 @@ export type CatFilter = 'todos' | CategoryId;
 export function useCatalog() {
   const [all, setAll] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [demo, setDemo] = useState(false);
   const [cat, setCat] = useState<CatFilter>('todos');
   const [page, setPage] = useState(1);
   const small = useMediaQuery(MOBILE_QUERY);
@@ -16,7 +17,7 @@ export function useCatalog() {
 
   useEffect(() => {
     let alive = true;
-    fetchProducts().then((list) => { if (alive) { setAll(list); setLoading(false); } });
+    fetchCatalog().then((c) => { if (alive) { setAll(c.products); setDemo(c.demo); setLoading(false); } });
     return () => { alive = false; };
   }, []);
 
@@ -36,7 +37,7 @@ export function useCatalog() {
   const countBy = (id: CatFilter) => (id === 'todos' ? all.length : all.filter((p) => p.category === id).length);
 
   return {
-    loading, all, items, cat, page: current, totalPages, start, total: filtered.length,
+    loading, demo, all, items, cat, page: current, totalPages, start, total: filtered.length,
     countBy,
     pickCat: (id: CatFilter) => { setCat(id); setPage(1); },
     goPage: (n: number) => {

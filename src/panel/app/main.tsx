@@ -4,6 +4,7 @@ import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { LoginPage } from '../features/acceso/LoginPage';
 import { ProductListPage } from '../features/productos/ProductListPage';
 import { ProductEditPage } from '../features/editar-producto/ProductEditPage';
+import { RequireAdmin } from '../shared/RequireAdmin';
 import '@/shared/styles/base.css';
 import '../shared/panel.css';
 
@@ -13,9 +14,9 @@ createRoot(document.getElementById('root')!).render(
     <HashRouter>
       <Routes>
         <Route path="/" element={<LoginPage />} />
-        <Route path="/productos" element={<ProductListPage />} />
-        <Route path="/productos/nuevo" element={<ProductEditPage />} />
-        <Route path="/productos/:id" element={<ProductEditPage />} />
+        <Route path="/productos" element={<RequireAdmin><ProductListPage /></RequireAdmin>} />
+        <Route path="/productos/nuevo" element={<RequireAdmin><ProductEditPage /></RequireAdmin>} />
+        <Route path="/productos/:id" element={<RequireAdmin><ProductEditPage /></RequireAdmin>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>

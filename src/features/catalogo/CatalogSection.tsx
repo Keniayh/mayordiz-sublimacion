@@ -29,7 +29,7 @@ export function CatalogSection({ onOpen }: Props) {
           <p aria-live="polite">
             {c.loading ? 'Cargando productos…' : c.total ? `Mostrando ${c.start + 1}–${c.start + c.items.length} de ${c.total}` : 'No hay productos en esta categoría'}
           </p>
-          <p className="catalog__demo">[PRODUCTOS DE EJEMPLO · LOS REALES SE CARGAN DESDE EL PANEL]</p>
+          {c.demo && <p className="catalog__demo">[PRODUCTOS DE EJEMPLO · LOS REALES SE CARGAN DESDE EL PANEL]</p>}
         </div>
 
         <div className="pgrid">

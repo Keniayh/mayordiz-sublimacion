@@ -4,7 +4,7 @@ Tienda web de sublimación de **Confecciones Mayordiz** (Girón, Santander): cam
 
 La persona sube su imagen, la ve puesta en el producto **en 3D** (puede girarlo) y manda el pedido por WhatsApp. Incluye un panel sencillo para que la dueña administre los productos sin conocimientos técnicos.
 
-> Estado: **versión 0.1, en desarrollo.** Los productos y el inicio de sesión del panel son de demostración; la conexión con Supabase es el siguiente paso.
+> Estado: **versión 0.2.** Conectada a Supabase. Falta ejecutar una vez la migración de sublimación (ver [docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md)); mientras tanto la tienda muestra productos de ejemplo.
 
 ## Qué tiene
 
@@ -29,7 +29,7 @@ La persona sube su imagen, la ve puesta en el producto **en 3D** (puede girarlo)
 | Empaquetado | Vite 8 (dos páginas: tienda y panel) |
 | 3D | three.js, @react-three/fiber y @react-three/drei |
 | Rutas del panel | react-router (con `#`, funciona en cualquier hosting estático) |
-| Datos (próximo) | Supabase: el mismo proyecto de la tienda de pijamas, con tablas separadas para sublimación |
+| Datos | Supabase (supabase-js): el mismo proyecto de la tienda de pijamas, con tablas `sub_*` separadas y RLS |
 | Hosting | GitHub Pages (se publica solo al subir a `main`): https://keniayh.github.io/mayordiz-sublimacion/ |
 
 ## Estructura: vertical slices
@@ -39,6 +39,7 @@ Cada funcionalidad vive en su propia carpeta, con sus pantallas, su lógica, sus
 ```
 src/
 ├─ app/                    # punto de entrada de la tienda
+│  (shared/lib/supabase.ts) # cliente de Supabase
 ├─ shared/                 # lo que usan todas las funcionalidades
 │  ├─ config/site.ts       # WhatsApp, Instagram, enlaces (un solo lugar)
 │  ├─ lib/                 # utilidades (mensaje de WhatsApp, media queries)
@@ -76,11 +77,14 @@ npm run preview    # sirve dist/ para revisarlo
 npm run typecheck  # revisa los tipos de TypeScript
 ```
 
-## Conexión con Supabase (pendiente)
+## Supabase
 
-1. Copiar `.env.example` a `.env` y llenar `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
-2. Crear las tablas de sublimación, separadas de las de pijamas.
-3. Reemplazar el contenido de `features/catalogo/api.ts`, `panel/features/productos/api.ts` y `panel/features/acceso/auth.ts`. Las pantallas no cambian.
+- **Tablas propias:** `sub_products`, `sub_product_images` y el bucket `sub-photos` ([migración](supabase/migrations/sub_001_sublimacion.sql)). No se toca nada de la tienda de pijamas.
+- **Administradora:** la misma de pijamas (`public.admins` y `public.is_admin()`).
+- **Tienda:** lee solo lo publicado. Si no responde en 6 s o aún no hay productos, muestra los de ejemplo.
+- **Panel:** inicio de sesión con Supabase Auth. Crea y edita productos de sublimación, y sube las fotos reducidas a 1600 px en WebP. En pijamas solo cambia el estado: visible, agotado o archivado.
+- **Configuración:** URL y clave publishable en `src/shared/lib/supabase.ts`, con la opción de cambiarlas por `.env`.
+- **Pasos para dejarlo funcionando:** [docs/CONFIGURAR-SUPABASE.md](docs/CONFIGURAR-SUPABASE.md).
 
 La tienda de pijamas no se modifica.
 

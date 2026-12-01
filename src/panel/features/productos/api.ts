@@ -1,14 +1,26 @@
-import type { TryOnModel } from '@/features/catalogo';
+import type { CategoryId, TryOnModel } from '@/features/catalogo';
+import { PIJ_PHOTOS_BUCKET, publicPhotoUrl, SUB_PHOTOS_BUCKET, supabase } from '@/shared/lib/supabase';
+import { prepareImage } from '../editar-producto/images';
 
+/**
+ * Datos del panel en Supabase.
+ * - Sublimación: tablas sub_products y sub_product_images, fotos en el bucket «sub-photos».
+ * - Pijamas: tablas products y product_images de la tienda de pijamas. Desde aquí solo se
+ *   cambia si se ve, si está agotado o si se archiva; para editar un pijama se usa su panel.
+ */
 export type Store = 'sub' | 'pij';
 export type Status = 'tienda' | 'agotado' | 'archivado';
 
+export type PanelPhoto = { id: string; url: string; path?: string; file?: File; clean: boolean };
+
 export type PanelProduct = {
-  id: number;
+  id: string;
   store: Store;
   name: string;
-  category: string;
+  category: string;        // etiqueta para mostrar
+  categoryId?: CategoryId; // solo sublimación
   status: Status;
+  cover?: string;
   description?: string;
   price?: string;
   wholesalePrice?: string;
@@ -18,46 +30,144 @@ export type PanelProduct = {
   leadTime?: string;
   model?: TryOnModel;
   featured?: boolean;
+  photos?: PanelPhoto[];
 };
 
-/**
- * Datos del panel. Hoy viven en memoria (modo demostración);
- * al conectar Supabase, estas funciones leen y escriben la tabla de sublimación
- * (y la de pijamas cuando se elige esa tienda), sin cambiar las pantallas.
- */
-let items: PanelProduct[] = [
-  { id: 1, store: 'sub', name: 'Pocillo con interior de color', category: 'Pocillos', status: 'tienda', model: 'pocillo' },
-  { id: 2, store: 'sub', name: 'Camiseta con foto', category: 'Camisetas', status: 'tienda', model: 'camiseta' },
-  { id: 3, store: 'sub', name: 'Reloj LED con 3 fotos', category: 'Relojes', status: 'agotado', model: 'led' },
-  { id: 4, store: 'sub', name: 'Rompecabezas de mascota', category: 'Rompecabezas', status: 'tienda', model: 'rompecabezas' },
-  { id: 5, store: 'sub', name: 'Placa para negocio', category: 'Láminas de aluminio', status: 'archivado', model: 'aluminio' },
-  { id: 6, store: 'sub', name: 'Reloj de pared en vidrio', category: 'Relojes', status: 'tienda', model: 'pared' },
-  { id: 7, store: 'pij', name: 'Pijama de niña con estampado', category: 'Pijamas', status: 'tienda' }
+export const SUB_CATEGORIES: { id: CategoryId; label: string }[] = [
+  { id: 'pocillos', label: 'Pocillos' }, { id: 'camisetas', label: 'Camisetas' },
+  { id: 'rompecabezas', label: 'Rompecabezas' }, { id: 'aluminio', label: 'Láminas de aluminio' },
+  { id: 'relojes', label: 'Relojes' }
 ];
+const catLabel = (id: string) => SUB_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+const toStatus = (status: string, availability: string): Status =>
+  status === 'hidden' ? 'archivado' : availability === 'sold_out' ? 'agotado' : 'tienda';
+const fromStatus = (s: Status) => ({
+  status: s === 'archivado' ? 'hidden' : 'published',
+  availability: s === 'agotado' ? 'sold_out' : 'available'
+});
+
+function friendly(e: unknown): Error {
+  const msg = (e as { message?: string })?.message ?? String(e);
+  if (/sub_products|relation .* does not exist|schema cache/i.test(msg)) return new Error('Falta ejecutar la migración de sublimación en Supabase (supabase/migrations/sub_001_sublimacion.sql).');
+  if (/JWT|not authorized|permission|row-level security/i.test(msg)) return new Error('Tu sesión se cerró o no tienes permiso. Vuelve a entrar.');
+  if (/fetch|network/i.test(msg)) return new Error('No hay conexión. Revisa el internet e intenta otra vez.');
+  return new Error(msg);
+}
+function unwrap<T>(r: { data: T; error: unknown }): T {
+  if (r.error) throw friendly(r.error);
+  return r.data;
+}
+
+type Img = { id?: string; storage_path: string; sort_order: number };
+const firstPhoto = (imgs: Img[] | null | undefined, bucket: string) => {
+  const s = [...(imgs ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
+  return s ? publicPhotoUrl(bucket, s.storage_path) : undefined;
+};
 
 export async function listProducts(store: Store): Promise<PanelProduct[]> {
-  return items.filter((it) => it.store === store);
-}
-
-export async function getProduct(id: number): Promise<PanelProduct | undefined> {
-  return items.find((it) => it.id === id);
-}
-
-export async function saveProduct(p: Omit<PanelProduct, 'id'> & { id?: number }): Promise<PanelProduct> {
-  if (p.id) {
-    items = items.map((it) => (it.id === p.id ? { ...it, ...p, id: it.id } : it));
-    return items.find((it) => it.id === p.id)!;
+  const sb = supabase();
+  if (store === 'sub') {
+    const rows = unwrap(await sb.from('sub_products')
+      .select('id,name,category,status,availability,sub_product_images(storage_path,sort_order)')
+      .order('is_featured', { ascending: false }).order('sort_order').order('created_at', { ascending: false })) as {
+        id: string; name: string; category: string; status: string; availability: string; sub_product_images: Img[];
+      }[];
+    return rows.map((r) => ({
+      id: r.id, store, name: r.name, category: catLabel(r.category), status: toStatus(r.status, r.availability),
+      cover: firstPhoto(r.sub_product_images, SUB_PHOTOS_BUCKET)
+    }));
   }
-  const created = { ...p, id: Math.max(0, ...items.map((i) => i.id)) + 1 };
-  items = [...items, created];
-  return created;
+  const rows = unwrap(await sb.from('products')
+    .select('id,name,status,availability,categories(name),product_images(storage_path,sort_order)')
+    .order('sort_order').order('created_at', { ascending: false })) as unknown as {
+      id: string; name: string; status: string; availability: string; categories: { name: string } | null; product_images: Img[];
+    }[];
+  return rows.map((r) => ({
+    id: r.id, store, name: r.name, category: r.categories?.name ?? 'Sin categoría', status: toStatus(r.status, r.availability),
+    cover: firstPhoto(r.product_images, PIJ_PHOTOS_BUCKET)
+  }));
 }
 
-export async function setStatus(id: number, status: Status): Promise<void> {
-  items = items.map((it) => (it.id === id ? { ...it, status } : it));
+export async function setStatus(store: Store, id: string, status: Status): Promise<void> {
+  const table = store === 'sub' ? 'sub_products' : 'products';
+  unwrap(await supabase().from(table).update(fromStatus(status)).eq('id', id).select('id'));
 }
 
 export async function restore(snapshot: PanelProduct[]): Promise<void> {
-  const byId = new Map(snapshot.map((s) => [s.id, s]));
-  items = items.map((it) => byId.get(it.id) ?? it);
+  for (const p of snapshot) await setStatus(p.store, p.id, p.status);
+}
+
+export async function getProduct(id: string): Promise<PanelProduct | undefined> {
+  const r = unwrap(await supabase().from('sub_products')
+    .select('*,sub_product_images(id,storage_path,sort_order)').eq('id', id).maybeSingle()) as null | (Record<string, unknown> & {
+      sub_product_images: Img[];
+    });
+  if (!r) return undefined;
+  const str = (v: unknown) => (v === null || v === undefined ? '' : String(v));
+  return {
+    id: String(r.id), store: 'sub', name: str(r.name), category: catLabel(str(r.category)), categoryId: r.category as CategoryId,
+    status: toStatus(str(r.status), str(r.availability)), description: str(r.description),
+    price: str(r.price), wholesalePrice: str(r.wholesale_price), wholesaleFrom: str(r.wholesale_from),
+    size: str(r.size), material: str(r.material), leadTime: str(r.lead_time),
+    model: r.model as TryOnModel, featured: Boolean(r.is_featured),
+    photos: [...r.sub_product_images].sort((a, b) => a.sort_order - b.sort_order).map((img) => ({
+      id: img.id!, path: img.storage_path, url: publicPhotoUrl(SUB_PHOTOS_BUCKET, img.storage_path), clean: false
+    }))
+  };
+}
+
+function slugify(name: string) {
+  const base = name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'producto';
+  return `${base}-${Math.random().toString(36).slice(2, 7)}`;
+}
+const num = (v?: string) => {
+  const n = Number(String(v ?? '').replace(/[^\d]/g, ''));
+  return String(v ?? '').trim() && Number.isFinite(n) ? n : null;
+};
+const txt = (v?: string) => (v && v.trim() ? v.trim() : null);
+
+export type SaveInput = {
+  id?: string;
+  name: string; categoryId: CategoryId; description?: string;
+  price?: string; wholesalePrice?: string; wholesaleFrom?: string;
+  size?: string; material?: string; leadTime?: string;
+  model: TryOnModel; status: Status; featured: boolean;
+  photos: PanelPhoto[];
+  removedPhotos: PanelPhoto[];
+};
+
+export async function saveProduct(p: SaveInput): Promise<string> {
+  const sb = supabase();
+  const row = {
+    name: p.name.trim(), category: p.categoryId, description: txt(p.description),
+    price: num(p.price), wholesale_price: num(p.wholesalePrice), wholesale_from: txt(p.wholesaleFrom),
+    size: txt(p.size), material: txt(p.material), lead_time: txt(p.leadTime),
+    model: p.model, is_featured: p.featured, ...fromStatus(p.status)
+  };
+  let id = p.id;
+  if (id) unwrap(await sb.from('sub_products').update(row).eq('id', id).select('id'));
+  else id = (unwrap(await sb.from('sub_products').insert({ ...row, slug: slugify(p.name) }).select('id').single()) as { id: string }).id;
+
+  // Fotos quitadas: fila y archivo
+  const gone = p.removedPhotos.filter((ph) => ph.path);
+  if (gone.length) {
+    unwrap(await sb.from('sub_product_images').delete().in('storage_path', gone.map((g) => g.path!)).select('id'));
+    await sb.storage.from(SUB_PHOTOS_BUCKET).remove(gone.map((g) => g.path!));
+  }
+
+  // Fotos nuevas y orden
+  for (let i = 0; i < p.photos.length; i++) {
+    const ph = p.photos[i];
+    if (ph.file) {
+      const blob = await prepareImage(ph.file);
+      const path = `${id}/${Date.now()}-${i}.webp`;
+      const up = await sb.storage.from(SUB_PHOTOS_BUCKET).upload(path, blob, { contentType: 'image/webp', upsert: false });
+      if (up.error) throw friendly(up.error);
+      unwrap(await sb.from('sub_product_images').insert({ product_id: id, storage_path: path, sort_order: i }).select('id'));
+    } else if (ph.path) {
+      unwrap(await sb.from('sub_product_images').update({ sort_order: i }).eq('storage_path', ph.path).select('id'));
+    }
+  }
+  return id!;
 }
