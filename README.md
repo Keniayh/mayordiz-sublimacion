@@ -30,7 +30,7 @@ La persona sube su imagen, la ve puesta en el producto **en 3D** (puede girarlo)
 | 3D | three.js, @react-three/fiber y @react-three/drei |
 | Rutas del panel | react-router (con `#`, funciona en cualquier hosting estático) |
 | Datos (próximo) | Supabase: el mismo proyecto de la tienda de pijamas, con tablas separadas para sublimación |
-| Hosting (próximo) | Netlify |
+| Hosting | GitHub Pages (se publica solo al subir a `main`): https://keniayh.github.io/mayordiz-sublimacion/ |
 
 ## Estructura: vertical slices
 
