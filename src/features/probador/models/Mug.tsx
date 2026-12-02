@@ -93,7 +93,8 @@ function squareHandle(src: BufferGeometry) {
 
 /**
  * En el modelo, el borde de arriba y el fondo usan toda la altura de la textura, así que la imagen
- * se asomaba en el borde. Esos vértices pasan a la franja blanca de la textura (la que no se imprime).
+ * se asomaba en el borde. Esos vértices pasan a la franja blanca de la textura que les queda al lado
+ * (arriba la de arriba, abajo la de abajo), así entre la pared y el borde no se cuela la imagen.
  */
 function plainRim(src: BufferGeometry) {
   const g = src.clone();
@@ -101,7 +102,10 @@ function plainRim(src: BufferGeometry) {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
     const r = Math.hypot(x, z);
-    if (y > 0.0937 || y < 0.006 || r < 0.0406) uv.setY(i, 0.01);
+    // arriba: franja blanca de arriba (cerca de la v de la pared, para que no se interpole la imagen);
+    // abajo y el fondo: franja blanca de abajo
+    if (y > 0.0937 || (r < 0.0406 && y > 0.05)) uv.setY(i, 0.985);
+    else if (y < 0.006 || r < 0.0406) uv.setY(i, 0.015);
   }
   uv.needsUpdate = true;
   return g;
