@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { MathUtils, type Group } from 'three';
 
@@ -9,8 +9,20 @@ type Props = {
   /** Mientras se arrastra, sigue el dedo sin retraso. */
   dragging: boolean;
   floorY?: number;
+  /** Acercamiento (1 = normal). Se cambia con Ctrl + rueda del mouse. */
+  zoom?: number;
   children: ReactNode;
 };
+
+function CameraZoom({ zoom }: { zoom: number }) {
+  const camera = useThree((s) => s.camera);
+  useFrame((_, dt) => {
+    const k = 1 - Math.exp(-dt * 10);
+    const next = camera.zoom + (zoom - camera.zoom) * k;
+    if (Math.abs(next - camera.zoom) > 1e-4) { camera.zoom = next; camera.updateProjectionMatrix(); }
+  });
+  return null;
+}
 
 function Turntable({ rotation, dragging, children }: { rotation: number; dragging: boolean; children: ReactNode }) {
   const ref = useRef<Group>(null);
@@ -27,7 +39,7 @@ function Turntable({ rotation, dragging, children }: { rotation: number; draggin
  * Estudio 3D: luces suaves, reflejos hechos con «Lightformers» (no descarga nada de internet)
  * y una sombra de contacto en el piso.
  */
-export default function TryOnScene({ rotation, dragging, floorY = -1.35, children }: Props) {
+export default function TryOnScene({ rotation, dragging, floorY = -1.35, zoom = 1, children }: Props) {
   return (
     <Canvas
       shadows
@@ -48,6 +60,7 @@ export default function TryOnScene({ rotation, dragging, floorY = -1.35, childre
         <Lightformer form="ring" color="#00A8E8" intensity={0.6} position={[-3, 2, -4]} scale={2} />
         <Lightformer form="ring" color="#D1006F" intensity={0.6} position={[3, 2, -4]} scale={2} />
       </Environment>
+      <CameraZoom zoom={zoom} />
       <Turntable rotation={rotation} dragging={dragging}>{children}</Turntable>
       <ContactShadows position={[0, floorY, 0]} opacity={0.55} scale={8} blur={2.4} far={3} />
     </Canvas>

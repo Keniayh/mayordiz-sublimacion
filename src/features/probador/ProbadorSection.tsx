@@ -11,6 +11,7 @@ import { CloseIcon } from '@/shared/ui/icons';
 import { DEFAULT_PLACEMENTS, MAX_W, fitPlacement, placeOf, placementLine, sizeText, withAspect, type Face, type Placements } from './placement/teePlacement';
 import { whatsappLink } from '@/shared/lib/whatsapp';
 import { UploadIcon } from '@/shared/ui/icons';
+import { useMediaQuery, MOBILE_QUERY } from '@/shared/lib/useMediaQuery';
 import './probador.css';
 
 const TryOnPreview = lazy(() => import('./TryOnPreview'));
@@ -34,6 +35,21 @@ export function ProbadorSection({ request }: Props) {
   const [sizesOpen, setSizesOpen] = useState(false);
   const [fits, setFits] = useState<Record<string, FitMode>>({});
   const [plushSize, setPlushSize] = useState<PlushSize>('15');
+  const [zoom, setZoom] = useState(1);
+  const isMobile = useMediaQuery(MOBILE_QUERY);
+  const canvasBox = useRef<HTMLDivElement>(null);
+  // Ctrl + rueda del mouse (o pellizco en el touchpad) acerca y aleja la vista 3D
+  useEffect(() => {
+    const el = canvasBox.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      setZoom((z) => Math.min(2.6, Math.max(1, z * Math.exp(-e.deltaY * 0.0025))));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
   const drag = useRef<{ x: number; rot: number; id: number; moved: boolean } | null>(null);
   const [webgl] = useState(hasWebGL);
   const { imgs, latest, error, setError, store, remove } = useUploads();
@@ -314,6 +330,8 @@ export function ProbadorSection({ request }: Props) {
           <span className="mono-label" style={{ color: '#D6D6DE' }}>{`VISTA PREVIA 3D · ${cur.label.toUpperCase()}`}</span>
         </div>
         <div
+          ref={canvasBox}
+          onDoubleClick={() => setZoom(1)}
           className="tryon__canvas"
           data-dragging={dragging}
           onPointerDown={onDown}
@@ -325,14 +343,14 @@ export function ProbadorSection({ request }: Props) {
         >
           {webgl ? (
             <Suspense fallback={<p className="tryon__loading">Cargando vista 3D…</p>}>
-              <TryOnPreview product={pid} art={artFor} scale={scale / 100} fit={fit} placements={placements} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} />
+              <TryOnPreview product={pid} art={artFor} scale={scale / 100} fit={fit} placements={placements} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} zoom={zoom} />
             </Suspense>
           ) : (
             <p className="tryon__loading">Tu navegador no puede mostrar la vista 3D. Igual puedes subir tu imagen y pedirlo por WhatsApp.</p>
           )}
         </div>
         <div className="tryon__dock">
-          <p className="tryon__hint">ARRASTRA PARA GIRAR</p>
+          <p className="tryon__hint">{isMobile ? 'ARRASTRA PARA GIRAR' : 'ARRASTRA PARA GIRAR · CTRL + RUEDA PARA ACERCAR'}</p>
           <div role="group" aria-label="Girar la vista" className="viewbar">
             <button type="button" className="viewbar__btn viewbar__btn--icon" aria-label="Girar a la izquierda" onClick={() => setRot(pid, rot - 45)}>↺</button>
             {views.map((v) => (

@@ -101,21 +101,30 @@ export function buildPlush(frontArt: Art, backArt: Art | null, opts: { grid?: nu
   const fw = bpx * 0.6;               // ancho de la pestaña cosida
   const flat = T * 0.025;
   const edge = (i: number) => inD[i] <= 1.01;
+  // Perfil: la pestaña sube suave desde el borde (sin escalón), en la costura hay un pliegue leve
+  // y de ahí hacia adentro el relleno se redondea como un cojín.
+  const smooth = (t: number) => t * t * (3 - 2 * t);
   const height = (d: number) => {
-    if (d <= fw) return flat * Math.min(1, d / 1.5);
+    const lip = flat * 1.6 * smooth(Math.min(1, d / Math.max(1, fw)));
+    if (d <= fw) return lip;
     const t = Math.min(1, (d - fw) / Math.max(1, D - fw));
-    return flat + T * 0.5 * Math.sqrt(t) * (1 - 0.12 * t);
+    const puff = T * 0.5 * (1 - Math.pow(1 - t, 2.4));
+    return lip + puff;
   };
 
-  // alturas suavizadas (quita las aristas que deja el cálculo de distancia)
+  // alturas suavizadas en toda la silueta (solo el contorno queda fijo en 0)
   let hg = new Float32Array(gw * gh);
   for (let i = 0; i < hg.length; i++) hg[i] = sil[i] && !edge(i) ? height(inD[i]) : 0;
-  for (let pass = 0; pass < 14; pass++) {
+  for (let pass = 0; pass < 18; pass++) {
     const nh = new Float32Array(hg.length);
     for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
       const i = y * gw + x;
-      if (!sil[i] || inD[i] <= fw + 1.5) { nh[i] = hg[i]; continue; }
-      nh[i] = (hg[i] * 4 + hg[i - 1] + hg[i + 1] + hg[i - gw] + hg[i + gw] + 0.7 * (hg[i - gw - 1] + hg[i - gw + 1] + hg[i + gw - 1] + hg[i + gw + 1])) / 10.8;
+      if (!sil[i] || edge(i)) { nh[i] = 0; continue; }
+      const nbrs = [i - 1, i + 1, i - gw, i + gw];
+      let sum = hg[i] * 4, wsum = 4;
+      for (const k of nbrs) if (sil[k]) { sum += hg[k]; wsum += 1; }
+      for (const k of [i - gw - 1, i - gw + 1, i + gw - 1, i + gw + 1]) if (sil[k]) { sum += 0.7 * hg[k]; wsum += 0.7; }
+      nh[i] = sum / wsum;
     }
     hg = nh;
   }
@@ -188,7 +197,7 @@ export function buildPlush(frontArt: Art, backArt: Art | null, opts: { grid?: nu
   const sk = seam.getContext('2d')!; const sd = sk.createImageData(gw, gh);
   for (let i = 0; i < gw * gh; i++) {
     let v = 255;
-    if (sil[i]) { const e = Math.abs(inD[i] - fw); if (e < 1.1) v = 214 + 36 * (e / 1.1); else if (inD[i] < fw) v = 247; }
+    if (sil[i]) { const e = Math.abs(inD[i] - fw); if (e < 1.6) v = 226 + 29 * smooth(e / 1.6); else if (inD[i] < fw) v = 250; }
     sd.data[i * 4] = sd.data[i * 4 + 1] = sd.data[i * 4 + 2] = v; sd.data[i * 4 + 3] = 255;
   }
   sk.putImageData(sd, 0, 0);

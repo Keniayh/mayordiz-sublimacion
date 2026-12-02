@@ -21,12 +21,13 @@ export type PreviewProps = {
   mugMode: MugMode;
   mugInner: string;
   orientation: Orientation;
+  zoom: number;
 };
 
 /** Se carga aparte (lazy) para que la página abra rápido; Three.js llega solo cuando se ve el probador. */
-export default function TryOnPreview({ product, art, scale, fit, placements, rotation, dragging, mugMode, mugInner, orientation }: PreviewProps) {
+export default function TryOnPreview({ product, art, scale, fit, placements, rotation, dragging, mugMode, mugInner, orientation, zoom }: PreviewProps) {
   return (
-    <TryOnScene rotation={rotation} dragging={dragging}>
+    <TryOnScene rotation={rotation} dragging={dragging} zoom={zoom}>
       {product === 'pocillo' && (
         <group position={[0, -0.44, 0]} scale={0.78}>
           <Mug artA={art('ladoA')} artB={art('ladoB')} artWrap={art('completa')} wrapAll={mugMode === 'completa'} scale={scale} inner={mugInner} fit={fit} />
