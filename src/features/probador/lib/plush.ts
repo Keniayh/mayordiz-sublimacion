@@ -70,12 +70,15 @@ function chamfer(m: Uint8Array, gw: number, gh: number, inside: boolean) {
   return d;
 }
 
-export function buildPlush(frontArt: Art, backArt: Art | null, opts: { grid?: number; border?: number; thickness?: number } = {}): PlushResult {
+/** Espalda: su propia imagen, la del frente vista desde atrás («misma imagen»), o tela blanca. */
+export type PlushBack = { kind: 'own'; art: Art } | { kind: 'same' } | { kind: 'blank' };
+
+export function buildPlush(frontArt: Art, backSpec: PlushBack, opts: { grid?: number; border?: number; thickness?: number } = {}): PlushResult {
   const G = opts.grid ?? 300;
   const border = opts.border ?? 0.05;
   const T = opts.thickness ?? 0.2;
   const front = cutout(frontArt);
-  const back = backArt ? cutout(backArt) : null;
+  const back = backSpec.kind === 'own' ? cutout(backSpec.art) : null;
   const W0 = front.width, H0 = front.height;
   const pad = Math.ceil(Math.max(W0, H0) * (border + 0.025));
   const W = W0 + 2 * pad, H = H0 + 2 * pad;
@@ -202,21 +205,28 @@ export function buildPlush(frontArt: Art, backArt: Art | null, opts: { grid?: nu
   }
   sk.putImageData(sd, 0, 0);
 
-  const tex = (img: HTMLCanvasElement, mirror: boolean) => {
+  // La espalda usa la textura al revés (se ve desde atrás): la costura se dibuja al revés también.
+  const tex = (img: HTMLCanvasElement | null, mirror: boolean, forBack: boolean) => {
     const t = document.createElement('canvas'); const S = 2048 / Math.max(W, H);
     t.width = Math.round(W * S); t.height = Math.round(H * S);
     const k = t.getContext('2d')!;
     k.fillStyle = '#FBFBFD'; k.fillRect(0, 0, t.width, t.height);
     k.imageSmoothingQuality = 'high';
-    k.save();
-    if (mirror) { k.translate(t.width, 0); k.scale(-1, 1); }
-    // la espalda propia se ajusta al mismo cuadro que el frente
-    k.drawImage(img, pad * S, pad * S, W0 * S, H0 * S);
-    k.restore();
+    if (img) {
+      k.save();
+      if (mirror) { k.translate(t.width, 0); k.scale(-1, 1); }
+      // la espalda propia se ajusta al mismo cuadro que el frente
+      k.drawImage(img, pad * S, pad * S, W0 * S, H0 * S);
+      k.restore();
+    }
     k.globalCompositeOperation = 'multiply';
+    k.save();
+    if (forBack) { k.translate(t.width, 0); k.scale(-1, 1); }
     k.drawImage(seam, 0, 0, t.width, t.height);
+    k.restore();
     const ct = new CanvasTexture(t); ct.colorSpace = SRGBColorSpace; ct.anisotropy = 8;
     return ct;
   };
-  return { geometry: g, front: tex(front, false), back: back ? tex(back, false) : tex(front, true), aspect };
+  const backTex = backSpec.kind === 'own' ? tex(back, false, true) : backSpec.kind === 'same' ? tex(front, true, true) : tex(null, false, true);
+  return { geometry: g, front: tex(front, false, false), back: backTex, aspect };
 }

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Color } from 'three';
 import type { Art } from '../lib/art';
-import { buildPlush } from '../lib/plush';
+import { buildPlush, type PlushBack } from '../lib/plush';
 
-type Props = { front: Art | null; back: Art | null };
+type Props = { front: Art | null; back: Art | null; same: boolean };
 
 const FLOOR = -1.35;
 const SAMPLE = { front: 'img/muneco-frente.png', back: 'img/muneco-espalda.png' };
@@ -25,16 +25,19 @@ const FABRIC = { roughness: 0.95, metalness: 0, sheen: 0.25, sheenRoughness: 0.9
 /**
  * Muñeco de tela de 10 o 15 cm: silueta de la imagen con borde blanco cosido, inflada con relleno.
  * Si la persona aún no sube nada se ve el muñeco de muestra. Si solo sube el frente, la espalda
- * muestra la misma imagen al revés (como se vería la figura desde atrás).
+ * queda en tela blanca; con «misma imagen en todas las caras», la del frente vista desde atrás.
  */
-export function Plush({ front, back }: Props) {
+export function Plush({ front, back, same }: Props) {
   const sampleF = useSample(SAMPLE.front);
   const sampleB = useSample(SAMPLE.back);
   const useOwn = Boolean(front?.mine);
   const f = useOwn ? front : sampleF;
-  const b = useOwn ? (back && back.mine && back !== front ? back : null) : sampleB;
+  // Espalda: la que suba la persona; si marcó «misma imagen», la del frente vista desde atrás;
+  // si no subió nada para la espalda, tela blanca. Sin imágenes propias, el muñeco de muestra.
+  const b = useOwn ? (same ? null : back && back.mine && back !== front ? back : null) : sampleB;
+  const backKind: PlushBack['kind'] = b ? 'own' : useOwn && same ? 'same' : 'blank';
 
-  const plush = useMemo(() => (f ? buildPlush(f, b) : null), [f, b]);
+  const plush = useMemo(() => (f ? buildPlush(f, b ? { kind: 'own', art: b } : { kind: backKind } as PlushBack) : null), [f, b, backKind]);
   useEffect(() => () => { plush?.geometry.dispose(); plush?.front.dispose(); plush?.back.dispose(); }, [plush]);
   if (!plush) return null;
 

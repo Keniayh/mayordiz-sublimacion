@@ -62,6 +62,7 @@ export function ProbadorSection({ request }: Props) {
   const base = PRODUCTS.find((p) => p.id === pid) ?? PRODUCTS[0];
   const wrapAll = pid === 'pocillo' && mugMode === 'completa';
   const cur = wrapAll ? { ...base, slots: [MUG_WRAP_SLOT], tip: MUG_WRAP_TIP } : base;
+  const firstSlot = cur.slots[0].id;
   const multi = cur.slots.length > 1;
   const isSame = multi && Boolean(same[pid]);
   const keyFor = (slotId: string) => `${pid}:${isSame ? 'todas' : slotId}`;
@@ -74,7 +75,9 @@ export function ProbadorSection({ request }: Props) {
   // (así al pasar de la camiseta al pocillo se ve la misma imagen); si no hay ninguna, la de muestra.
   // Solo se toma prestada la imagen cuando este producto todavía no tiene ninguna propia
   // (si ya subiste el frente de la camiseta, la espalda vacía no copia el frente).
-  const ownUpload = (slotId: string) => imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`];
+  // Con «misma imagen en todas las caras» y sin imagen propia para eso, se usa la de la primera cara
+  const ownUpload = (slotId: string) => imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`]
+    ?? (isSame ? imgs[`${pid}:${cur.slots[0].id}`] : undefined);
   // Caras que se están mostrando ahora (en el pocillo, «lado A y B» o «alrededor» son modos distintos)
   const modeKeys = [...cur.slots.map((sl) => `${pid}:${sl.id}`), `${pid}:todas`];
   const modeHasOwn = modeKeys.some((k) => imgs[k]);
@@ -85,9 +88,10 @@ export function ProbadorSection({ request }: Props) {
     .sort((a, b) => b.at - a.at)[0] ?? null;
   const shared = modeHasOwn ? null : (productLatest ?? latest);
   const artFor = useMemo(() => (slotId: string): Art | null => {
-    const u = imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`] ?? shared;
+    const u = imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`]
+      ?? (isSame ? imgs[`${pid}:${firstSlot}`] : undefined) ?? shared;
     return u ? u.art : defaultArt;
-  }, [imgs, pid, isSame, defaultArt, shared]);
+  }, [imgs, pid, isSame, defaultArt, shared, firstSlot]);
 
   const fit: FitMode = fits[pid] ?? 'contain';
   const teeSlot = (f: Face) => (f === 'frente' ? 'frente' : 'espalda');
@@ -343,7 +347,7 @@ export function ProbadorSection({ request }: Props) {
         >
           {webgl ? (
             <Suspense fallback={<p className="tryon__loading">Cargando vista 3D…</p>}>
-              <TryOnPreview product={pid} art={artFor} scale={scale / 100} fit={fit} placements={placements} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} zoom={zoom} />
+              <TryOnPreview product={pid} art={artFor} scale={scale / 100} fit={fit} placements={placements} rotation={rot} dragging={dragging} mugMode={mugMode} mugInner={mugInner} orientation={orientation} zoom={zoom} same={isSame} />
             </Suspense>
           ) : (
             <p className="tryon__loading">Tu navegador no puede mostrar la vista 3D. Igual puedes subir tu imagen y pedirlo por WhatsApp.</p>

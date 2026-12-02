@@ -22,10 +22,11 @@ export type PreviewProps = {
   mugInner: string;
   orientation: Orientation;
   zoom: number;
+  same: boolean;
 };
 
 /** Se carga aparte (lazy) para que la página abra rápido; Three.js llega solo cuando se ve el probador. */
-export default function TryOnPreview({ product, art, scale, fit, placements, rotation, dragging, mugMode, mugInner, orientation, zoom }: PreviewProps) {
+export default function TryOnPreview({ product, art, scale, fit, placements, rotation, dragging, mugMode, mugInner, orientation, zoom, same }: PreviewProps) {
   return (
     <TryOnScene rotation={rotation} dragging={dragging} zoom={zoom}>
       {product === 'pocillo' && (
@@ -37,7 +38,7 @@ export default function TryOnPreview({ product, art, scale, fit, placements, rot
       {product === 'rompecabezas' && <Puzzle art={art('unica')} scale={scale} orientation={orientation} fit={fit} />}
       {product === 'aluminio' && <AluminumSheet art={art('unica')} scale={scale} orientation={orientation} fit={fit} />}
       {product === 'led' && <LedClock top={art('arriba')} left={art('izquierda')} right={art('derecha')} scale={scale} fit={fit} />}
-      {product === 'muneco' && <Plush front={art('frente')} back={art('espalda')} />}
+      {product === 'muneco' && <Plush front={art('frente')} back={art('espalda')} same={same} />}
       {product === 'pared' && <group scale={0.88}><WallClock art={art('unica')} scale={scale} fit={fit} /></group>}
     </TryOnScene>
   );

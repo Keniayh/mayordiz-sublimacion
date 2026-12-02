@@ -37,6 +37,8 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
   }, [artA, artB, artWrap, wrapAll, scale, fit]);
 
   const handle = useMemo(() => squareHandle(nodes.Handle.geometry), [nodes.Handle.geometry]);
+  const body = useMemo(() => plainRim(nodes.Body.geometry), [nodes.Body.geometry]);
+  useEffect(() => () => body.dispose(), [body]);
   useEffect(() => () => handle.dispose(), [handle]);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
 
   return (
     <group position={[-0.3, -HEIGHT / 2, 0]} scale={SCALE}>
-      <mesh geometry={nodes.Body.geometry} castShadow receiveShadow>
+      <mesh geometry={body} castShadow receiveShadow>
         <meshPhysicalMaterial map={wall} roughness={0.28} clearcoat={0.7} clearcoatRoughness={0.15} toneMapped={false} />
       </mesh>
       <mesh geometry={nodes.Inside.geometry} receiveShadow>
@@ -86,6 +88,22 @@ function squareHandle(src: BufferGeometry) {
   }
   pos.needsUpdate = true;
   g.computeBoundingSphere();
+  return g;
+}
+
+/**
+ * En el modelo, el borde de arriba y el fondo usan toda la altura de la textura, así que la imagen
+ * se asomaba en el borde. Esos vértices pasan a la franja blanca de la textura (la que no se imprime).
+ */
+function plainRim(src: BufferGeometry) {
+  const g = src.clone();
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const r = Math.hypot(x, z);
+    if (y > 0.0937 || y < 0.006 || r < 0.0406) uv.setY(i, 0.01);
+  }
+  uv.needsUpdate = true;
   return g;
 }
 
