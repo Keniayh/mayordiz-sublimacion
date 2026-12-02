@@ -71,9 +71,6 @@
 .sizes-dlg__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--ink-2)}
 .slot__thumb[data-shared="true"]{opacity:.7;border-style:solid}
 .sizes__row[data-visible="true"]{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
-.send__actions{display:flex;flex-wrap:wrap;gap:8px}
-.send__actions .btn{min-height:44px;font-size:14px}
-.send__status{font-weight:600}
 @media (max-width:760px){
   .sizes-dlg{padding:14px;gap:14px}
   .sizes-dlg__head h2{font-size:28px}
