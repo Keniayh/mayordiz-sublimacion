@@ -99,6 +99,7 @@ La tienda de pijamas no se modifica.
   - Skill propia de modelado 3D con three.js, creada a partir de lo aprendido en este proyecto.
 - **Logo:** idea de Kenia (la M con la S de vapor dentro de una impresora), dibujado en vector con Claude. Archivos en `public/img/simbolo-impresora.svg` e `icono.svg`; los íconos anteriores quedaron en `public/img/anterior/`.
 - **Modelo 3D de la camiseta:** `public/models/shirt_baked.glb`, diseño de Anderson Mancini y Paul Henschel. Se tomó del repositorio [Starklord17/threejs-t-shirt](https://github.com/Starklord17/threejs-t-shirt), que tiene licencia MIT (© 2023 MaxSM).
+- **Modelo 3D del pocillo:** `public/models/mug.glb` (8,2 × 9,5 cm, piezas Body, Inside y Handle), del repositorio [themarkstudio/free-3d-mockup-templates](https://github.com/themarkstudio/free-3d-mockup-templates), con licencia CC0 1.0 (dominio público). Copia de la licencia en `public/models/LICENSE-mug.txt`.
 - **Librerías de código abierto:** [three.js](https://threejs.org/) (MIT), [pmndrs](https://github.com/pmndrs) con react-three-fiber y drei (MIT), React (MIT), Vite (MIT) y react-router (MIT).
 - **Tipografías:** Anton, Archivo y JetBrains Mono, de Google Fonts (SIL Open Font License).
 
