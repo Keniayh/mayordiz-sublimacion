@@ -29,19 +29,20 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
     }
   }, [artA, artB, artWrap, wrapAll, scale, fit]);
 
-  // El asa sale casi perpendicular de la pared y se ensancha donde se une, como una pieza moldeada
+  // El asa sale casi perpendicular de la pared; cerca de la unión su sección se alarga a lo alto
+  // (no hacia los lados), como el filete de una pieza de cerámica moldeada.
   const handle = useMemo(() => {
     const curve = new CatmullRomCurve3([
-      [R - 0.1, H * 0.3], [R + 0.08, H * 0.305], [R + 0.32, H * 0.31], [R + 0.6, H * 0.26], [R + 0.7, H * 0.08],
-      [R + 0.7, -H * 0.1], [R + 0.6, -H * 0.27], [R + 0.32, -H * 0.325], [R + 0.08, -H * 0.322], [R - 0.1, -H * 0.32]
+      [R - 0.16, H * 0.3], [R + 0.06, H * 0.302], [R + 0.3, H * 0.31], [R + 0.6, H * 0.26], [R + 0.7, H * 0.08],
+      [R + 0.7, -H * 0.1], [R + 0.6, -H * 0.27], [R + 0.3, -H * 0.325], [R + 0.06, -H * 0.322], [R - 0.16, -H * 0.32]
     ].map(([x, y]) => new Vector3(x, y, 0)), false, 'catmullrom', 0.5);
     const base = R * 0.12;
-    const flare = (t: number) => {
-      const e = Math.min(t, 1 - t) / 0.14; // 0 en la unión, 1 ya en el asa
-      const k = Math.max(0, 1 - Math.min(1, e));
-      return base * (1 + 0.75 * k * k * (3 - 2 * k));
+    const ease = (t: number) => {
+      const e = Math.min(1, Math.min(t, 1 - t) / 0.22);
+      const k = 1 - e;
+      return k * k * (3 - 2 * k); // 1 en la unión, 0 ya en el asa, con transición suave
     };
-    return taperedTube(curve, 120, 24, flare);
+    return taperedTube(curve, 160, 28, (t) => base * (1 + 1.1 * ease(t)), () => base);
   }, []);
   useEffect(() => () => handle.dispose(), [handle]);
 
@@ -81,18 +82,20 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
 }
 
 /** Tubo cuyo grosor cambia a lo largo del recorrido (para que el asa se funda con la pared). */
-function taperedTube(curve: CatmullRomCurve3, segments: number, radial: number, radius: (t: number) => number) {
+function taperedTube(curve: CatmullRomCurve3, segments: number, radial: number, radiusN: (t: number) => number, radiusB: (t: number) => number) {
   const frames = curve.computeFrenetFrames(segments, false);
   const pos: number[] = [], nor: number[] = [], idx: number[] = [];
   const p = new Vector3(), n = new Vector3();
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     curve.getPointAt(t, p);
-    const r = radius(t);
+    const rn = radiusN(t), rb = radiusB(t);
     for (let j = 0; j <= radial; j++) {
       const a = (j / radial) * Math.PI * 2;
-      n.copy(frames.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[i], Math.sin(a)).normalize();
-      pos.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r);
+      // Sección elíptica: rn a lo largo de la normal (en el plano del asa), rb hacia el frente
+      const off = new Vector3().copy(frames.normals[i]).multiplyScalar(Math.cos(a) * rn).addScaledVector(frames.binormals[i], Math.sin(a) * rb);
+      pos.push(p.x + off.x, p.y + off.y, p.z + off.z);
+      n.copy(off).normalize();
       nor.push(n.x, n.y, n.z);
     }
   }
