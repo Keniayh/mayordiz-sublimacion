@@ -60,7 +60,7 @@ const SAMPLE: [CategoryId, string, TryOnModel][] = [
   ['rompecabezas', 'Rompecabezas de mascota', 'rompecabezas'], ['rompecabezas', 'Rompecabezas para regalo', 'rompecabezas'],
   ['aluminio', 'Cuadro en aluminio', 'aluminio'], ['aluminio', 'Placa para negocio', 'aluminio'],
   ['aluminio', 'Lámina con foto familiar', 'aluminio'], ['aluminio', 'Placa de reconocimiento', 'aluminio'],
-  ['relojes', 'Reloj LED con 3 fotos', 'led'], ['relojes', 'Reloj de pared en vidrio', 'pared']
+  ['relojes', 'Reloj LED con 3 fotos', 'led'], ['relojes', 'Reloj de pared en vidrio', 'pared'], ['munecos', 'Muñeco de tela con tu foto', 'muneco']
 ];
 
 function sample(): Product[] {

@@ -1,4 +1,4 @@
-export type ProbadorId = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared';
+export type ProbadorId = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared' | 'muneco';
 
 export type Slot = { id: string; label: string; rot?: number; short?: string };
 
@@ -42,8 +42,15 @@ export const PRODUCTS: ProbadorProduct[] = [
     id: 'pared', label: 'Reloj de pared', name: 'este reloj de pared', initialRot: -16,
     slots: [{ id: 'unica', label: 'Diseño' }],
     tip: 'Reloj redondo de vidrio con tu foto de fondo.'
+  },
+  {
+    id: 'muneco', label: 'Muñeco', name: 'este muñeco', initialRot: -25,
+    slots: [{ id: 'frente', label: 'Frente', rot: 0 }, { id: 'espalda', label: 'Espalda', rot: 180 }],
+    tip: 'Muñeco de tela de 10 o 15 cm con borde blanco cosido. Queda mejor con una imagen de cuerpo entero sin fondo (PNG); si el fondo es de un solo color, se quita solo.'
   }
 ];
+
+export type PlushSize = '10' | '15';
 
 export const MUG_WRAP_SLOT: Slot = { id: 'completa', label: 'Imagen alrededor' };
 export const MUG_WRAP_TIP = 'La imagen rodea todo el pocillo, de un lado del asa al otro. Funciona mejor con imágenes anchas, como un paisaje o una foto panorámica.';

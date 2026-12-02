@@ -8,6 +8,7 @@ import { Puzzle } from './models/Puzzle';
 import { AluminumSheet } from './models/AluminumSheet';
 import { LedClock } from './models/LedClock';
 import { WallClock } from './models/WallClock';
+import { Plush } from './models/Plush';
 
 export type PreviewProps = {
   product: ProbadorId;
@@ -35,6 +36,7 @@ export default function TryOnPreview({ product, art, scale, fit, placements, rot
       {product === 'rompecabezas' && <Puzzle art={art('unica')} scale={scale} orientation={orientation} fit={fit} />}
       {product === 'aluminio' && <AluminumSheet art={art('unica')} scale={scale} orientation={orientation} fit={fit} />}
       {product === 'led' && <LedClock top={art('arriba')} left={art('izquierda')} right={art('derecha')} scale={scale} fit={fit} />}
+      {product === 'muneco' && <Plush front={art('frente')} back={art('espalda')} />}
       {product === 'pared' && <group scale={0.88}><WallClock art={art('unica')} scale={scale} fit={fit} /></group>}
     </TryOnScene>
   );

@@ -7,7 +7,7 @@ import { DEFAULT_CATEGORIES } from '@/features/catalogo';
 import { RemoveBackgroundDialog } from './RemoveBackgroundDialog';
 import './editar.css';
 
-const MODELS: [TryOnModel, string][] = [['camiseta', 'Camiseta'], ['pocillo', 'Pocillo'], ['rompecabezas', 'Rompecabezas'], ['aluminio', 'Lámina'], ['led', 'Reloj LED'], ['pared', 'Reloj de pared'], ['ninguno', 'No va en el probador']];
+const MODELS: [TryOnModel, string][] = [['camiseta', 'Camiseta'], ['pocillo', 'Pocillo'], ['rompecabezas', 'Rompecabezas'], ['aluminio', 'Lámina'], ['led', 'Reloj LED'], ['pared', 'Reloj de pared'], ['muneco', 'Muñeco'], ['ninguno', 'No va en el probador']];
 const SWITCHES = [
   ['tienda', 'Se ve en la tienda', 'Si lo apagas, el producto queda guardado pero los clientes no lo ven.'],
   ['agotado', 'Está agotado', 'Se sigue viendo, con la etiqueta «Agotado». El cliente puede preguntar cuándo vuelve.'],

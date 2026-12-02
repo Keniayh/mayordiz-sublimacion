@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { MUG_WRAP_SLOT, MUG_WRAP_TIP, PRODUCTS, type MugMode, type Orientation, type ProbadorId } from './products';
+import { MUG_WRAP_SLOT, MUG_WRAP_TIP, PRODUCTS, type MugMode, type Orientation, type PlushSize, type ProbadorId } from './products';
 import { useUploads } from './lib/useUploads';
 import { useDefaultArt } from './lib/defaultArt';
 import { buildTryOnMessage, isNamedInner } from './lib/buildTryOnMessage';
@@ -33,6 +33,7 @@ export function ProbadorSection({ request }: Props) {
   const [teeFace, setTeeFace] = useState<Face>('frente');
   const [sizesOpen, setSizesOpen] = useState(false);
   const [fits, setFits] = useState<Record<string, FitMode>>({});
+  const [plushSize, setPlushSize] = useState<PlushSize>('15');
   const drag = useRef<{ x: number; rot: number; id: number; moved: boolean } | null>(null);
   const [webgl] = useState(hasWebGL);
   const { imgs, latest, error, setError, store, remove } = useUploads();
@@ -112,7 +113,7 @@ export function ProbadorSection({ request }: Props) {
   const baseMessage = buildTryOnMessage({ product: cur, filledSlots: filled, multi, same: isSame, wrapAll, mugInner, orientation: canOrient ? orientation : undefined });
   const message = pid === 'camiseta'
     ? `${baseMessage}\n${placementLine('frente', placements.frente)}\n${placementLine('espalda', placements.espalda)}`
-    : baseMessage;
+    : pid === 'muneco' ? `${baseMessage}\nTamaño: ${plushSize} cm de alto.` : baseMessage;
 
   const rows = (isSame ? [{ id: 'todas', label: 'Todas las caras', rot: undefined as number | undefined }] : cur.slots).map((s) => {
     const key = `${pid}:${s.id}`;
@@ -222,6 +223,17 @@ export function ProbadorSection({ request }: Props) {
               ))}
             </div>
             <button type="button" className="btn btn--lg btn--outline-primary" onClick={() => setSizesOpen(true)}>Elegir medidas y ubicación</button>
+          </div>
+        ) : pid === 'muneco' ? (
+          <div className="tryon__group">
+            <span className="mono-label" style={{ color: 'var(--eyebrow)' }}>3 · TAMAÑO (ALTO)</span>
+            <div role="group" aria-label="Tamaño del muñeco" className="tryon__grid2">
+              {(['10', '15'] as const).map((z) => (
+                <button key={z} type="button" className="chip tryon__mode" aria-pressed={plushSize === z} onClick={() => setPlushSize(z)}>
+                  <span>{z} cm</span><small>{z === '10' ? 'Pequeño' : 'Mediano'}</small>
+                </button>
+              ))}
+            </div>
           </div>
         ) : (
           <div className="tryon__group">

@@ -12,7 +12,7 @@ La persona sube su imagen, la ve puesta en el producto **en 3D** (puede girarlo)
 - Pantalla de carga con el logo «en registro» de impresión (C · M · Y).
 - Catálogo con filtros por categoría y paginación: 12 por página en computador y 6 en celular.
 - Ficha del producto en ventana emergente: galería, medidas, material, precio, «Probar con mi diseño» y «Pedir este producto».
-- **Probador 3D**: camiseta (frente y espalda), pocillo (lado A y lado B, o una imagen alrededor; interior y asa en blanco o en cualquier color), rompecabezas y lámina de aluminio (horizontal o vertical), reloj LED de 3 fotos y reloj de pared en vidrio con la hora real. Las imágenes **no salen del navegador**: la vista previa se hace en el dispositivo de la persona.
+- **Probador 3D**: camiseta (frente y espalda), pocillo (lado A y lado B, o una imagen alrededor; interior y asa en blanco o en cualquier color), rompecabezas y lámina de aluminio (horizontal o vertical), reloj LED de 3 fotos, reloj de pared en vidrio con la hora real y muñeco de tela de 10 o 15 cm (la silueta sale de la imagen, con borde blanco cosido y relleno; si la foto trae un fondo liso, se quita solo). Las imágenes **no salen del navegador**: la vista previa se hace en el dispositivo de la persona.
 - Formulario de pedido con campos opcionales, que arma el mensaje de WhatsApp en vivo.
 - Menú de hamburguesa en celular, enlaces externos en pestaña nueva y enlace a la tienda de pijamas.
 

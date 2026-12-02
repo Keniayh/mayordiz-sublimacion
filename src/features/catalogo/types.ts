@@ -2,7 +2,7 @@
 export type CategoryId = string;
 
 /** Modelo 3D que usa el producto en el probador. */
-export type TryOnModel = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared' | 'ninguno';
+export type TryOnModel = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared' | 'muneco' | 'ninguno';
 
 export type Category = { id: CategoryId; label: string; code: string; color: string };
 

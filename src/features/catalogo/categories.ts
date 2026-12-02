@@ -1,13 +1,14 @@
 import type { Category, CategoryId } from './types';
 import { supabase, withTimeout } from '@/shared/lib/supabase';
 
-/** Las 5 categorías de siempre (se usan si Supabase no responde). */
+/** Las categorías de siempre (se usan si Supabase no responde). */
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'camisetas', label: 'Camisetas', code: 'C', color: '#0072AE' },
   { id: 'pocillos', label: 'Pocillos', code: 'M', color: '#D1006F' },
   { id: 'rompecabezas', label: 'Rompecabezas', code: 'Y', color: '#7A5F00' },
   { id: 'aluminio', label: 'Láminas de aluminio', code: 'K', color: '#5A5670' },
-  { id: 'relojes', label: 'Relojes', code: 'R', color: '#0072AE' }
+  { id: 'relojes', label: 'Relojes', code: 'R', color: '#0072AE' },
+  { id: 'munecos', label: 'Muñecos', code: 'Ñ', color: '#00737D' }
 ];
 
 /** Colores para categorías nuevas: todos se leen bien sobre blanco y con texto blanco encima. */

@@ -13,7 +13,7 @@ import { Footer } from './Footer';
 import './tienda.css';
 
 const KIND_BY_MODEL: Record<string, string> = {
-  camiseta: 'Camiseta', pocillo: 'Pocillo', rompecabezas: 'Rompecabezas', aluminio: 'Lámina de aluminio', led: 'Reloj LED', pared: 'Reloj de pared'
+  camiseta: 'Camiseta', pocillo: 'Pocillo', rompecabezas: 'Rompecabezas', aluminio: 'Lámina de aluminio', led: 'Reloj LED', pared: 'Reloj de pared', muneco: 'Muñeco'
 };
 
 /** Página de la tienda: une las secciones y las dos ventanas emergentes (ficha y pedido). */
