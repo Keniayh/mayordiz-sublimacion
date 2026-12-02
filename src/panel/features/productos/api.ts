@@ -1,4 +1,4 @@
-import type { CategoryId, TryOnModel } from '@/features/catalogo';
+import { CATEGORY_COLORS, DEFAULT_CATEGORIES, toCategory, type CategoryId, type TryOnModel } from '@/features/catalogo';
 import { PIJ_PHOTOS_BUCKET, publicPhotoUrl, SUB_PHOTOS_BUCKET, supabase } from '@/shared/lib/supabase';
 import { prepareImage } from '../editar-producto/images';
 
@@ -33,12 +33,41 @@ export type PanelProduct = {
   photos?: PanelPhoto[];
 };
 
-export const SUB_CATEGORIES: { id: CategoryId; label: string }[] = [
-  { id: 'pocillos', label: 'Pocillos' }, { id: 'camisetas', label: 'Camisetas' },
-  { id: 'rompecabezas', label: 'Rompecabezas' }, { id: 'aluminio', label: 'Láminas de aluminio' },
-  { id: 'relojes', label: 'Relojes' }
-];
-const catLabel = (id: string) => SUB_CATEGORIES.find((c) => c.id === id)?.label ?? id;
+export type PanelCategory = { id: CategoryId; label: string };
+let cats: PanelCategory[] = DEFAULT_CATEGORIES.map((c) => ({ id: c.id, label: c.label }));
+const catLabel = (id: string) => cats.find((c) => c.id === id)?.label ?? id;
+
+/** Categorías de sublimación (tabla sub_categories). */
+export async function listCategories(): Promise<PanelCategory[]> {
+  const r = await supabase().from('sub_categories').select('slug,name,color,sort_order').order('sort_order').order('name');
+  if (r.error) {
+    // Si todavía no se ejecutó la migración 002, se usan las 5 de siempre
+    if (/sub_categories|schema cache|does not exist/i.test(r.error.message)) return cats;
+    throw friendly(r.error);
+  }
+  const list = (r.data as { slug: string; name: string; color: string; sort_order: number }[]).map(toCategory).map((c) => ({ id: c.id, label: c.label }));
+  if (list.length) cats = list;
+  return cats;
+}
+
+/** Crea una categoría nueva y devuelve su id. Si ya existe una con ese nombre, devuelve esa. */
+export async function createCategory(name: string): Promise<PanelCategory> {
+  const label = name.trim().replace(/\s+/g, ' ');
+  if (!label) throw new Error('Escribe el nombre de la categoría.');
+  const existing = cats.find((c) => c.label.toLowerCase() === label.toLowerCase());
+  if (existing) return existing;
+  const slug = label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || `categoria-${Date.now()}`;
+  const color = CATEGORY_COLORS[cats.length % CATEGORY_COLORS.length];
+  const r = await supabase().from('sub_categories').insert({ slug, name: label, color, sort_order: cats.length + 1 }).select('slug,name').single();
+  if (r.error) {
+    if (/sub_categories|schema cache|does not exist/i.test(r.error.message)) throw new Error('Para crear categorías falta ejecutar la migración 002 en Supabase (supabase/migrations/sub_002_categorias.sql).');
+    if (/duplicate key/i.test(r.error.message)) { await listCategories(); return cats.find((c) => c.id === slug) ?? { id: slug, label }; }
+    throw friendly(r.error);
+  }
+  const created = { id: (r.data as { slug: string }).slug, label: (r.data as { name: string }).name };
+  cats = [...cats, created];
+  return created;
+}
 
 const toStatus = (status: string, availability: string): Status =>
   status === 'hidden' ? 'archivado' : availability === 'sold_out' ? 'agotado' : 'tienda';
@@ -68,6 +97,7 @@ const firstPhoto = (imgs: Img[] | null | undefined, bucket: string) => {
 export async function listProducts(store: Store): Promise<PanelProduct[]> {
   const sb = supabase();
   if (store === 'sub') {
+    await listCategories().catch(() => cats);
     const rows = unwrap(await sb.from('sub_products')
       .select('id,name,category,status,availability,sub_product_images(storage_path,sort_order)')
       .order('is_featured', { ascending: false }).order('sort_order').order('created_at', { ascending: false })) as {
@@ -99,6 +129,7 @@ export async function restore(snapshot: PanelProduct[]): Promise<void> {
 }
 
 export async function getProduct(id: string): Promise<PanelProduct | undefined> {
+  await listCategories().catch(() => cats);
   const r = unwrap(await supabase().from('sub_products')
     .select('*,sub_product_images(id,storage_path,sort_order)').eq('id', id).maybeSingle()) as null | (Record<string, unknown> & {
       sub_product_images: Img[];

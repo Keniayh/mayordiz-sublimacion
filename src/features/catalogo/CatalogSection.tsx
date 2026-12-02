@@ -1,4 +1,4 @@
-import { CATEGORIES, categoryById } from './categories';
+import { getCategory } from './categories';
 import { useCatalog, type CatFilter } from './useCatalog';
 import type { Product } from './types';
 import './catalog.css';
@@ -7,7 +7,8 @@ type Props = { onOpen: (p: Product) => void };
 
 export function CatalogSection({ onOpen }: Props) {
   const c = useCatalog();
-  const chips: { id: CatFilter; label: string }[] = [{ id: 'todos', label: 'Todos' }, ...CATEGORIES];
+  // Solo se muestran las categorías que tienen productos
+  const chips: { id: CatFilter; label: string }[] = [{ id: 'todos', label: 'Todos' }, ...c.categories.filter((ct) => c.countBy(ct.id) > 0)];
 
   return (
     <section id="catalogo" className="catalog">
@@ -51,7 +52,7 @@ export function CatalogSection({ onOpen }: Props) {
 }
 
 function ProductCard({ product: p, index, onOpen }: { product: Product; index: number; onOpen: (p: Product) => void }) {
-  const cat = categoryById[p.category];
+  const cat = getCategory(p.category);
   const code = `${cat.code} · ${String(index + 1).padStart(2, '0')}`;
   return (
     <article className="pcard">

@@ -1,4 +1,5 @@
-export type CategoryId = 'camisetas' | 'pocillos' | 'rompecabezas' | 'aluminio' | 'relojes';
+/** Slug de la categoría (las 5 de siempre o las que se creen en el panel). */
+export type CategoryId = string;
 
 /** Modelo 3D que usa el producto en el probador. */
 export type TryOnModel = 'camiseta' | 'pocillo' | 'rompecabezas' | 'aluminio' | 'led' | 'pared' | 'ninguno';

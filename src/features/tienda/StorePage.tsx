@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { CatalogSection, categoryById, type Product } from '@/features/catalogo';
+import { CatalogSection, getCategory, type Product } from '@/features/catalogo';
 import { ProductDetail } from '@/features/ficha-producto';
 import { OrderDialog } from '@/features/pedido';
 import { ProbadorSection, type ProbadorId } from '@/features/probador';
@@ -54,7 +54,7 @@ export function StorePage() {
         <ProductDetail
           product={detail}
           onClose={closeDetail}
-          onOrder={(p) => { setDetail(null); setOrder({ kinds: KIND_BY_MODEL[p.model] ? [KIND_BY_MODEL[p.model]] : [categoryById[p.category].label] }); }}
+          onOrder={(p) => { setDetail(null); setOrder({ kinds: KIND_BY_MODEL[p.model] ? [KIND_BY_MODEL[p.model]] : [getCategory(p.category).label] }); }}
           onTry={(p) => {
             setDetail(null);
             if (p.model !== 'ninguno') setTryReq({ id: p.model, nonce: Date.now() });

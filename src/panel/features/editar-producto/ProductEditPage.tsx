@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { CategoryId, TryOnModel } from '@/features/catalogo';
 import { PanelHeader } from '../../shared/PanelHeader';
-import { getProduct, saveProduct, SUB_CATEGORIES, type PanelPhoto } from '../productos/api';
+import { createCategory, getProduct, listCategories, saveProduct, type PanelCategory, type PanelPhoto } from '../productos/api';
+import { DEFAULT_CATEGORIES } from '@/features/catalogo';
 import { RemoveBackgroundDialog } from './RemoveBackgroundDialog';
 import './editar.css';
 
@@ -32,6 +33,25 @@ export function ProductEditPage() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [nameError, setNameError] = useState(false);
+  const [categories, setCategories] = useState<PanelCategory[]>(DEFAULT_CATEGORIES.map((c) => ({ id: c.id, label: c.label })));
+  const [newCat, setNewCat] = useState<string | null>(null);
+  const [catBusy, setCatBusy] = useState(false);
+  const [catError, setCatError] = useState('');
+
+  useEffect(() => { listCategories().then(setCategories).catch(() => undefined); }, []);
+
+  const addCategory = async () => {
+    if (newCat === null) return;
+    setCatBusy(true); setCatError('');
+    try {
+      const c = await createCategory(newCat);
+      setCategories((list) => (list.some((x) => x.id === c.id) ? list : [...list, c]));
+      setForm((f) => ({ ...f, categoryId: c.id }));
+      setNewCat(null);
+      setSaved('');
+    } catch (e) { setCatError((e as Error).message); }
+    finally { setCatBusy(false); }
+  };
 
   useEffect(() => {
     if (!editing) return;
@@ -118,9 +138,24 @@ export function ProductEditPage() {
           </label>
           <div className="cat-row">
             <label className="p-field">Categoría
-              <select {...field('categoryId')}>{SUB_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
+              <select {...field('categoryId')}>{categories.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select>
             </label>
+            {newCat === null && <button type="button" className="p-btn" onClick={() => { setNewCat(''); setCatError(''); }}>+ Crear categoría nueva</button>}
           </div>
+          {newCat !== null && (
+            <div className="cat-new">
+              <label className="p-field">Nombre de la categoría nueva
+                <input type="text" autoFocus placeholder="Ej.: Termos, Mouse pads, Cojines" value={newCat} maxLength={40}
+                  onChange={(e) => setNewCat(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addCategory(); } }} />
+              </label>
+              <div className="cat-new__actions">
+                <button type="button" className="p-btn p-btn--dark" disabled={catBusy || !newCat.trim()} onClick={addCategory}>{catBusy ? 'Creando…' : 'Crear y usar'}</button>
+                <button type="button" className="p-btn" onClick={() => { setNewCat(null); setCatError(''); }}>Cancelar</button>
+              </div>
+              {catError && <p role="alert" className="p-error">{catError}</p>}
+              <p className="p-help">La categoría nueva aparece en el catálogo cuando tenga al menos un producto.</p>
+            </div>
+          )}
           <label className="p-field">Descripción
             <textarea rows={3} placeholder="Cuenta cómo es: colores, para qué sirve, qué la hace especial." {...field('description')} />
             <span className="p-help">Se muestra cuando el cliente abre la ficha del producto.</span>

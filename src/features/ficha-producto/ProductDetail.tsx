@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '@/shared/ui/Modal';
 import { CloseIcon } from '@/shared/ui/icons';
-import { categoryById, type Product } from '@/features/catalogo';
+import { getCategory, type Product } from '@/features/catalogo';
 import './ficha.css';
 
 type Props = {
@@ -19,9 +19,14 @@ const FACES: Record<string, (p: Product) => string> = {
   relojes: (p) => (p.model === 'led' ? '3 fotos: arriba y los dos lados' : 'El frente del reloj')
 };
 
+const FACES_BY_MODEL: Record<string, string | undefined> = {
+  camiseta: 'Frente y espalda', pocillo: 'Alrededor del pocillo (lado A y lado B)', rompecabezas: 'Una cara',
+  aluminio: 'Una cara', led: '3 fotos: arriba y los dos lados', pared: 'El frente del reloj', ninguno: undefined
+};
+
 export function ProductDetail({ product: p, onClose, onOrder, onTry }: Props) {
   const [idx, setIdx] = useState(0);
-  const cat = categoryById[p.category];
+  const cat = getCategory(p.category);
   const total = p.photos.length;
   const photo = p.photos[idx];
   const price = (n?: number | null) => (n ? `$${n.toLocaleString('es-CO')}` : null);
@@ -30,7 +35,7 @@ export function ProductDetail({ product: p, onClose, onOrder, onTry }: Props) {
   const specs = ([
     ['MEDIDAS', p.size],
     ['MATERIAL', p.material],
-    ['SE SUBLIMA EN', FACES[p.category]?.(p) ?? 'Una cara'],
+    ['SE SUBLIMA EN', FACES[p.category]?.(p) ?? FACES_BY_MODEL[p.model]],
     ['TIEMPO DE ENTREGA', p.leadTime],
     ['DISPONIBILIDAD', p.soldOut ? 'Agotado por ahora' : 'Disponible']
   ] as [string, string | null | undefined][]).filter(([, v]) => v && v.trim());

@@ -51,3 +51,5 @@
 .bgdlg__scale{display:flex;justify-content:space-between;font-weight:400;font-size:14px;color:#55556A}
 .bgdlg__actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 .bgdlg__actions .p-btn{min-height:56px}
+.cat-new{display:flex;flex-direction:column;gap:10px;padding:14px;border:2px dashed #C9C9D4;background:#FAFAFC}
+.cat-new__actions{display:flex;flex-wrap:wrap;gap:8px}

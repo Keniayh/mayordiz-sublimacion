@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { fetchCatalog } from './api';
+import { DEFAULT_CATEGORIES, fetchCategories, setCategories } from './categories';
+import type { Category } from './types';
 import type { CategoryId, Product } from './types';
 import { MOBILE_QUERY, useMediaQuery } from '@/shared/lib/useMediaQuery';
 
@@ -10,6 +12,7 @@ export function useCatalog() {
   const [all, setAll] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [demo, setDemo] = useState(false);
+  const [categories, setCats] = useState<Category[]>(DEFAULT_CATEGORIES);
   const [cat, setCat] = useState<CatFilter>('todos');
   const [page, setPage] = useState(1);
   const small = useMediaQuery(MOBILE_QUERY);
@@ -17,7 +20,12 @@ export function useCatalog() {
 
   useEffect(() => {
     let alive = true;
-    fetchCatalog().then((c) => { if (alive) { setAll(c.products); setDemo(c.demo); setLoading(false); } });
+    Promise.all([fetchCatalog(), fetchCategories()]).then(([c, cats]) => {
+      if (!alive) return;
+      setCategories(cats);
+      setCats(cats);
+      setAll(c.products); setDemo(c.demo); setLoading(false);
+    });
     return () => { alive = false; };
   }, []);
 
@@ -37,7 +45,7 @@ export function useCatalog() {
   const countBy = (id: CatFilter) => (id === 'todos' ? all.length : all.filter((p) => p.category === id).length);
 
   return {
-    loading, demo, all, items, cat, page: current, totalPages, start, total: filtered.length,
+    loading, demo, all, items, categories, cat, page: current, totalPages, start, total: filtered.length,
     countBy,
     pickCat: (id: CatFilter) => { setCat(id); setPage(1); },
     goPage: (n: number) => {

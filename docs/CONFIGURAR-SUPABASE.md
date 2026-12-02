@@ -15,6 +15,10 @@ Este archivo:
 - **no modifica nada de la tienda de pijamas**: ni sus tablas, ni sus fotos, ni sus reglas;
 - se puede ejecutar otra vez sin dañar nada.
 
+## Paso 2: categorías nuevas
+
+Para poder crear categorías desde el panel, ejecuta también [`supabase/migrations/sub_002_categorias.sql`](../supabase/migrations/sub_002_categorias.sql) de la misma forma (SQL Editor → New query → Run). Sin este paso el panel funciona con las 5 categorías de siempre.
+
 ## Probar
 
 1. Abre el panel: <https://keniayh.github.io/mayordiz-sublimacion/panel/index.html> (o el enlace «Acceso» al pie de la tienda).
