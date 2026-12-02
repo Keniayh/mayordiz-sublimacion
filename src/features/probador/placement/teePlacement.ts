@@ -10,7 +10,7 @@ export type Placements = Record<Face, Placement>;
 
 /** Tamaño máximo del estampado (un poco más grande que una hoja A3; por confirmar con Adriana según su plancha). */
 export const MAX_W = 34;
-export const MAX_H = 44;
+export const MAX_H = 50;
 export const MIN_W = 5;
 export const HALF_WIDTH = 25;
 export const BODY_LENGTH = 82;
