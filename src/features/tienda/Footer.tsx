@@ -1,13 +1,14 @@
 import { SITE, instagramUrl } from '@/shared/config/site';
 import { whatsappLink } from '@/shared/lib/whatsapp';
 import { InstagramIcon, WhatsAppIcon } from '@/shared/ui/icons';
+import { Brand } from '@/shared/ui/Brand';
 
 export function Footer() {
   return (
     <footer>
       <div className="wrap foot">
         <div className="foot__brand">
-          <span className="foot__name">MAYORDIZ <span>SUB</span></span>
+          <Brand size="sm" />
           <span>Girón, Santander · Envíos a todo Colombia</span>
         </div>
         <div className="foot__links">

@@ -1,7 +1,10 @@
-/** Pantalla de carga: el logo se pone en registro como una impresión C·M·Y. Desaparece sola a los 1,9 s. */
+import { LogoMark } from '@/shared/ui/LogoMark';
+
+/** Pantalla de carga: el símbolo aparece y el nombre se pone en registro como una impresión C·M·Y. Desaparece sola a los 1,9 s. */
 export function Splash() {
   return (
     <div className="splash" aria-hidden="true">
+      <LogoMark size={150} className="splash__mark" />
       <div className="splash__logo">
         <div className="splash__word">
           <span className="splash__c">MAYORDIZ</span>

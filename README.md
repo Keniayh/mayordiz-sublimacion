@@ -97,6 +97,7 @@ La tienda de pijamas no se modifica.
   - Código de esta versión: estructura por vertical slices y modelos 3D.
   - Claude in Chrome, la extensión que usa el navegador, para trabajar con Netlify en la tienda de pijamas.
   - Skill propia de modelado 3D con three.js, creada a partir de lo aprendido en este proyecto.
+- **Logo:** idea de Kenia (la M con la S de vapor dentro de una impresora), dibujado en vector con Claude. Archivos en `public/img/simbolo-impresora.svg` e `icono.svg`; los íconos anteriores quedaron en `public/img/anterior/`.
 - **Modelo 3D de la camiseta:** `public/models/shirt_baked.glb`, diseño de Anderson Mancini y Paul Henschel. Se tomó del repositorio [Starklord17/threejs-t-shirt](https://github.com/Starklord17/threejs-t-shirt), que tiene licencia MIT (© 2023 MaxSM).
 - **Librerías de código abierto:** [three.js](https://threejs.org/) (MIT), [pmndrs](https://github.com/pmndrs) con react-three-fiber y drei (MIT), React (MIT), Vite (MIT) y react-router (MIT).
 - **Tipografías:** Anton, Archivo y JetBrains Mono, de Google Fonts (SIL Open Font License).

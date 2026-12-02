@@ -24,7 +24,7 @@ export function LoginPage() {
   return (
     <div className="login">
       <form className="login__card" onSubmit={submit}>
-        <div className="login__brand"><Brand size="lg" colored /></div>
+        <div className="login__brand"><Brand size="lg" colored stacked /></div>
         <div className="login__head">
           <h1>Entrar al panel</h1>
           <p>Aquí se administran los productos de las dos tiendas.</p>
