@@ -61,8 +61,15 @@ export function ProbadorSection({ request }: Props) {
   // Solo se toma prestada la imagen cuando este producto todavía no tiene ninguna propia
   // (si ya subiste el frente de la camiseta, la espalda vacía no copia el frente).
   const ownUpload = (slotId: string) => imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`];
-  const productHasOwn = Object.keys(imgs).some((k) => k.startsWith(`${pid}:`));
-  const shared = productHasOwn ? null : latest;
+  // Caras que se están mostrando ahora (en el pocillo, «lado A y B» o «alrededor» son modos distintos)
+  const modeKeys = [...cur.slots.map((sl) => `${pid}:${sl.id}`), `${pid}:todas`];
+  const modeHasOwn = modeKeys.some((k) => imgs[k]);
+  // Última imagen subida en este mismo producto (por ejemplo, el lado A al pasar a «alrededor»)
+  const productLatest = Object.entries(imgs)
+    .filter(([k]) => k.startsWith(`${pid}:`))
+    .map(([, u]) => u)
+    .sort((a, b) => b.at - a.at)[0] ?? null;
+  const shared = modeHasOwn ? null : (productLatest ?? latest);
   const artFor = useMemo(() => (slotId: string): Art | null => {
     const u = imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`] ?? shared;
     return u ? u.art : defaultArt;
