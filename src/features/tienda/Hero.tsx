@@ -1,3 +1,5 @@
+import { LogoMark } from '@/shared/ui/LogoMark';
+
 export function Hero() {
   return (
     <section id="inicio" className="hero">
@@ -13,7 +15,7 @@ export function Hero() {
         </div>
         <div className="hero__art in5" aria-hidden="true">
           <div className="sheet">
-            <div className="sheet__print"><span>TU<br />ARTE</span></div>
+            <div className="sheet__print"><LogoMark size={200} className="sheet__logo" /><span>TU<br />ARTE</span></div>
             <Cross className="sheet__mark sheet__mark--l" />
             <Cross className="sheet__mark sheet__mark--r" />
             <div className="sheet__bars"><span /><span /><span /><span /></div>
