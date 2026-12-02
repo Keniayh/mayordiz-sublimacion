@@ -1,5 +1,5 @@
-import { useMemo } from 'react';
-import { BackSide, CatmullRomCurve3, Vector3 } from 'three';
+import { useEffect, useMemo } from 'react';
+import { BackSide, BufferGeometry, CatmullRomCurve3, Float32BufferAttribute, Vector3 } from 'three';
 import { drawArt, type FitMode, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 
@@ -29,10 +29,21 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
     }
   }, [artA, artB, artWrap, wrapAll, scale, fit]);
 
-  const handle = useMemo(() => new CatmullRomCurve3([
-    [R - 0.08, H * 0.3], [R + 0.3, H * 0.315], [R + 0.6, H * 0.26], [R + 0.7, H * 0.08],
-    [R + 0.7, -H * 0.1], [R + 0.6, -H * 0.27], [R + 0.3, -H * 0.33], [R - 0.08, -H * 0.32]
-  ].map(([x, y]) => new Vector3(x, y, 0)), false, 'catmullrom', 0.5), []);
+  // El asa sale casi perpendicular de la pared y se ensancha donde se une, como una pieza moldeada
+  const handle = useMemo(() => {
+    const curve = new CatmullRomCurve3([
+      [R - 0.1, H * 0.3], [R + 0.08, H * 0.305], [R + 0.32, H * 0.31], [R + 0.6, H * 0.26], [R + 0.7, H * 0.08],
+      [R + 0.7, -H * 0.1], [R + 0.6, -H * 0.27], [R + 0.32, -H * 0.325], [R + 0.08, -H * 0.322], [R - 0.1, -H * 0.32]
+    ].map(([x, y]) => new Vector3(x, y, 0)), false, 'catmullrom', 0.5);
+    const base = R * 0.12;
+    const flare = (t: number) => {
+      const e = Math.min(t, 1 - t) / 0.14; // 0 en la unión, 1 ya en el asa
+      const k = Math.max(0, 1 - Math.min(1, e));
+      return base * (1 + 0.75 * k * k * (3 - 2 * k));
+    };
+    return taperedTube(curve, 120, 24, flare);
+  }, []);
+  useEffect(() => () => handle.dispose(), [handle]);
 
   return (
     <group position={[-0.3, 0, 0]}>
@@ -62,10 +73,39 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
         <meshStandardMaterial color="#E4E4EA" roughness={0.6} />
       </mesh>
       {/* Asa en «D», como la del pocillo de sublimación: alta, casi recta por fuera y algo plana */}
-      <mesh scale={[1, 1, 0.72]} castShadow>
-        <tubeGeometry args={[handle, 80, R * 0.13, 20, false]} />
+      <mesh geometry={handle} scale={[1, 1, 0.72]} castShadow>
         <meshPhysicalMaterial color={inner} roughness={0.28} clearcoat={0.7} />
       </mesh>
     </group>
   );
+}
+
+/** Tubo cuyo grosor cambia a lo largo del recorrido (para que el asa se funda con la pared). */
+function taperedTube(curve: CatmullRomCurve3, segments: number, radial: number, radius: (t: number) => number) {
+  const frames = curve.computeFrenetFrames(segments, false);
+  const pos: number[] = [], nor: number[] = [], idx: number[] = [];
+  const p = new Vector3(), n = new Vector3();
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
+    curve.getPointAt(t, p);
+    const r = radius(t);
+    for (let j = 0; j <= radial; j++) {
+      const a = (j / radial) * Math.PI * 2;
+      n.copy(frames.normals[i]).multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[i], Math.sin(a)).normalize();
+      pos.push(p.x + n.x * r, p.y + n.y * r, p.z + n.z * r);
+      nor.push(n.x, n.y, n.z);
+    }
+  }
+  for (let i = 0; i < segments; i++) {
+    for (let j = 0; j < radial; j++) {
+      const a = i * (radial + 1) + j, b = a + radial + 1;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new Float32BufferAttribute(nor, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
 }
