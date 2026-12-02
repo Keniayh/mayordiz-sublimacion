@@ -56,7 +56,7 @@ function ProductCard({ product: p, index, onOpen }: { product: Product; index: n
   return (
     <article className="pcard">
       <button type="button" className="pcard__photo" aria-label={`Ver detalles de ${p.name}`} onClick={() => onOpen(p)}>
-        {p.photos[0] ? <img src={p.photos[0]} alt="" loading="lazy" /> : <span className="pcard__ph">[FOTOS DEL PRODUCTO]</span>}
+        {p.photos[0] ? <img src={p.photos[0]} alt="" loading="lazy" /> : <span className="pcard__ph">{cat.label.toUpperCase()}</span>}
         <span className="pcard__code" style={{ background: cat.color }}>{code}</span>
         {p.soldOut && <span className="pcard__sold">Agotado</span>}
       </button>

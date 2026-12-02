@@ -22,35 +22,43 @@ const FACES: Record<string, (p: Product) => string> = {
 export function ProductDetail({ product: p, onClose, onOrder, onTry }: Props) {
   const [idx, setIdx] = useState(0);
   const cat = categoryById[p.category];
-  const total = Math.max(1, p.photos.length || 4);
+  const total = p.photos.length;
   const photo = p.photos[idx];
   const price = (n?: number | null) => (n ? `$${n.toLocaleString('es-CO')}` : null);
 
-  const specs = [
-    ['MEDIDAS', p.size || '[MEDIDAS]'],
-    ['MATERIAL', p.material || '[MATERIAL]'],
+  // Solo se muestran los datos que la tienda llenó en el panel
+  const specs = ([
+    ['MEDIDAS', p.size],
+    ['MATERIAL', p.material],
     ['SE SUBLIMA EN', FACES[p.category]?.(p) ?? 'Una cara'],
-    ['TIEMPO DE ENTREGA', p.leadTime || '[DÍAS HÁBILES]'],
+    ['TIEMPO DE ENTREGA', p.leadTime],
     ['DISPONIBILIDAD', p.soldOut ? 'Agotado por ahora' : 'Disponible']
-  ];
+  ] as [string, string | null | undefined][]).filter(([, v]) => v && v.trim());
 
   return (
     <Modal onClose={onClose} labelledBy="ficha-titulo" closeLabel="Cerrar la ficha">
       <div className="ficha">
         <div className="ficha__gallery">
           <div className="ficha__main">
-            {photo ? <img src={photo} alt={`${p.name}, foto ${idx + 1}`} /> : <span className="ficha__ph">[FOTO {idx + 1} DEL PRODUCTO]</span>}
-            <button type="button" className="ficha__nav ficha__nav--prev" aria-label="Foto anterior" onClick={() => setIdx((idx + total - 1) % total)}>‹</button>
-            <button type="button" className="ficha__nav ficha__nav--next" aria-label="Foto siguiente" onClick={() => setIdx((idx + 1) % total)}>›</button>
-            <span className="ficha__counter">{idx + 1}/{total}</span>
+            {photo ? <img src={photo} alt={`${p.name}, foto ${idx + 1}`} /> : <span className="ficha__ph">{cat.label.toUpperCase()}</span>}
+            {total > 1 && (
+              <>
+                <button type="button" className="ficha__nav ficha__nav--prev" aria-label="Foto anterior" onClick={() => setIdx((idx + total - 1) % total)}>‹</button>
+                <button type="button" className="ficha__nav ficha__nav--next" aria-label="Foto siguiente" onClick={() => setIdx((idx + 1) % total)}>›</button>
+                <span className="ficha__counter">{idx + 1}/{total}</span>
+              </>
+            )}
+            <button type="button" className="close-btn ficha__close-m" aria-label="Cerrar" onClick={onClose}><CloseIcon /></button>
           </div>
-          <div className="ficha__thumbs">
-            {Array.from({ length: total }, (_, n) => (
-              <button key={n} type="button" aria-label={`Ver foto ${n + 1}`} aria-current={n === idx} onClick={() => setIdx(n)}>
-                {p.photos[n] ? <img src={p.photos[n]} alt="" /> : n + 1}
-              </button>
-            ))}
-          </div>
+          {total > 1 && (
+            <div className="ficha__thumbs">
+              {p.photos.map((src, n) => (
+                <button key={n} type="button" aria-label={`Ver foto ${n + 1}`} aria-current={n === idx} onClick={() => setIdx(n)}>
+                  <img src={src} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="ficha__info">
@@ -59,10 +67,10 @@ export function ProductDetail({ product: p, onClose, onOrder, onTry }: Props) {
               <span className="mono-label" style={{ color: cat.color }}>{cat.label.toUpperCase()}</span>
               <h2 id="ficha-titulo" className="ficha__title">{p.name}</h2>
             </div>
-            <button type="button" className="close-btn" aria-label="Cerrar" onClick={onClose}><CloseIcon /></button>
+            <button type="button" className="close-btn ficha__close-d" aria-label="Cerrar" onClick={onClose}><CloseIcon /></button>
           </div>
 
-          <p className="ficha__desc">{p.description || '[DESCRIPCIÓN DEL PRODUCTO, QUE LA CLIENTA ESCRIBE EN EL PANEL]'}</p>
+          {p.description && <p className="ficha__desc">{p.description}</p>}
 
           <dl className="ficha__specs">
             {specs.map(([k, v]) => (

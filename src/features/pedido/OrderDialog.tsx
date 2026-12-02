@@ -32,7 +32,7 @@ export function OrderDialog({ onClose, initialKinds = [] }: Props) {
         <div className="order__head">
           <div>
             <h2 id="pedido-titulo" className="order__title">Arma tu pedido</h2>
-            <p>Nada es obligatorio: llena lo que sepas y te decimos si se puede hacer.</p>
+            <p>Nada es obligatorio: llena lo que sepas.</p>
           </div>
           <button type="button" className="close-btn" aria-label="Cerrar" onClick={onClose}><CloseIcon /></button>
         </div>

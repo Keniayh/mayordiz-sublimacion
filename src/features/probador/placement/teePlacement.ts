@@ -8,9 +8,9 @@ export type Face = 'frente' | 'espalda';
 export type Placement = { cx: number; top: number; w: number; aspect: number; preset: string | null; rot?: number };
 export type Placements = Record<Face, Placement>;
 
-/** Tamaño máximo del estampado: casi todo el ancho de una camiseta M (50 cm) y buena parte del largo. Ajustar según la plancha de Adriana. */
-export const MAX_W = 40;
-export const MAX_H = 55;
+/** El estampado puede crecer mientras quede dentro del cuerpo de la camiseta (sin pasar a las mangas ni salirse por abajo). */
+export const MAX_W = 50;
+export const MAX_H = 78;
 export const MIN_W = 5;
 export const HALF_WIDTH = 25;
 export const BODY_LENGTH = 82;
@@ -43,14 +43,27 @@ export const heightOf = (p: Placement) => p.w / p.aspect;
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
-/** Ajusta la ubicación para que no se salga de la camiseta ni pase el tamaño máximo. */
+/**
+ * Ajusta la ubicación para que el diseño no se salga del cuerpo de la camiseta:
+ * ni hacia las mangas (±25 cm del centro), ni por encima del cuello, ni por debajo del ruedo.
+ * Si está girado, se usa el espacio que ocupa ya girado.
+ */
 export function fitPlacement(p: Placement): Placement {
-  let w = clamp(p.w, MIN_W, MAX_W);
+  const a = ((p.rot ?? 0) * Math.PI) / 180;
+  const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
+  const bottom = BODY_LENGTH - 2;
+  let w = Math.max(MIN_W, p.w);
   let h = w / p.aspect;
-  if (h > MAX_H) { h = MAX_H; w = h * p.aspect; }
-  if (w < MIN_W) { w = MIN_W; }
-  const cx = clamp(p.cx, -HALF_WIDTH + w / 2, HALF_WIDTH - w / 2);
-  const top = clamp(p.top, 0, BODY_LENGTH - 12 - h);
+  // Tamaño que ocupa ya girado
+  const span = () => ({ bw: w * c + h * s, bh: w * s + h * c });
+  let { bw, bh } = span();
+  const k = Math.min(1, (HALF_WIDTH * 2) / bw, bottom / bh);
+  if (k < 1) { w *= k; h *= k; ({ bw, bh } = span()); }
+  if (w < MIN_W) { w = MIN_W; h = w / p.aspect; }
+  const cx = clamp(p.cx, -HALF_WIDTH + bw / 2, HALF_WIDTH - bw / 2);
+  // top es el borde de arriba del diseño sin girar: se ajusta según el espacio girado
+  const extra = (bh - h) / 2;
+  const top = clamp(p.top, extra, Math.max(extra, bottom - h - extra));
   return { ...p, w, cx, top };
 }
 

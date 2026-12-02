@@ -207,7 +207,7 @@ export function ProbadorSection({ request }: Props) {
             <input id="tamano-camiseta" type="range" min={5} max={MAX_W} step={1} value={Math.round(placements[visibleFace].w)}
               onChange={(e) => setFaceWidth(visibleFace, Number(e.target.value))} className="tryon__range"
               aria-describedby="tamano-camiseta-ayuda" />
-            <p id="tamano-camiseta-ayuda" className="tryon__tip">Cambia la cara que estás viendo en 3D. Gira la camiseta para ajustar la otra.</p>
+            <p id="tamano-camiseta-ayuda" className="tryon__tip">Cambia la cara que se ve en 3D.</p>
             <div className="sizes">
               {(['frente', 'espalda'] as Face[]).map((f) => (
                 <button key={f} type="button" className="sizes__row" data-visible={visibleFace === f} onClick={() => { pickTeeFace(f); setSizesOpen(true); }}>
@@ -267,7 +267,7 @@ export function ProbadorSection({ request }: Props) {
               <div className="sizes-dlg__head">
                 <div>
                   <h2 id="medidas-titulo">Medidas y ubicación</h2>
-                  <p>Arrastra el recuadro para moverlo y el punto de la esquina para cambiar el tamaño.</p>
+                  <p>Arrastra el diseño para moverlo y el punto de la esquina para agrandarlo.</p>
                 </div>
                 <button type="button" className="close-btn" aria-label="Cerrar" onClick={() => setSizesOpen(false)}><CloseIcon /></button>
               </div>
@@ -279,7 +279,7 @@ export function ProbadorSection({ request }: Props) {
                 previewUrl={teePreviewUrl(teeFace)}
               />
               <div className="sizes-dlg__foot">
-                <span>{placementLine('frente', placements.frente)} · {placementLine('espalda', placements.espalda)}</span>
+                <span className="sizes-dlg__sum">{placementLine('frente', placements.frente)} · {placementLine('espalda', placements.espalda)}</span>
                 <button type="button" className="btn btn--lg btn--primary" onClick={() => setSizesOpen(false)}>Listo, ver en 3D</button>
               </div>
             </div>

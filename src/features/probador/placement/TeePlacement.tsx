@@ -1,6 +1,6 @@
 import { useRef, type PointerEvent } from 'react';
 import {
-  BODY_LENGTH, HALF_WIDTH, MAX_H, MAX_W, PRESETS, fitPlacement, heightOf, placeOf, sizeText,
+  HALF_WIDTH, MAX_W, PRESETS, fitPlacement, heightOf, placeOf, sizeText,
   type Face, type Placement
 } from './teePlacement';
 import './placement.css';
@@ -31,7 +31,7 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
   const sign = face === 'frente' ? 1 : -1;
   const h = heightOf(p);
   const angle = p.rot ?? 0;
-  const setAngle = (a: number) => onChange({ ...p, rot: Math.max(-180, Math.min(180, Math.round(a))), preset: p.preset });
+  const setAngle = (a: number) => onChange(fitPlacement({ ...p, rot: Math.max(-180, Math.min(180, Math.round(a))), preset: p.preset }));
   const r = { x: 150 + (sign * p.cx - p.w / 2) * K, y: y0 + p.top * K, w: p.w * K, h: h * K };
 
   const toSvg = (e: PointerEvent<SVGSVGElement>) => {
@@ -90,8 +90,6 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
           <path d={TEE[face]} fill="#FAFAFC" stroke="#CFCADB" strokeWidth="1.6" strokeLinejoin="round" />
           <path d={NECK[face]} fill="none" stroke="#CFCADB" strokeWidth="4" />
-          <rect x={150 - (MAX_W / 2) * K} y={y0} width={MAX_W * K} height={MAX_H * K} fill="none" stroke="#B9B4C8" strokeWidth="0.8" strokeDasharray="3 3" />
-          <text x={150} y={y0 + MAX_H * K + 9} textAnchor="middle" className="place__zone">MÁXIMO {MAX_W} × {MAX_H} CM</text>
           <g transform={`rotate(${angle} ${r.x + r.w / 2} ${r.y + r.h / 2})`}>
             {previewUrl
               ? <image href={previewUrl} x={r.x} y={r.y} width={r.w} height={r.h} preserveAspectRatio="xMidYMid meet" />
@@ -131,7 +129,7 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
       <div className="place__where">
         {placeButtons.map(([k, label]) => <button key={k} type="button" className="btn btn--outline place__btn" onClick={() => place(k)}>{label}</button>)}
       </div>
-      <p className="tryon__tip">Medidas sobre una camiseta talla M de adulto. El largo del diseño sigue la forma de tu imagen, así no se deforma. Largo de la camiseta: unos {BODY_LENGTH} cm.</p>
+      <p className="tryon__tip">Medidas en una camiseta talla M de adulto.</p>
     </div>
   );
 }

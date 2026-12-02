@@ -77,3 +77,12 @@
 .send__actions{display:flex;flex-wrap:wrap;gap:8px}
 .send__actions .btn{min-height:44px;font-size:14px}
 .send__status{font-weight:600}
+@media (max-width:760px){
+  .sizes-dlg{padding:14px;gap:14px}
+  .sizes-dlg__head h2{font-size:28px}
+  .sizes-dlg__head p{font-size:14px}
+  .sizes-dlg__sum{display:none}
+  .sizes-dlg__foot{position:sticky;bottom:-8px;margin:0 -14px -14px;padding:12px 14px;background:var(--bg);border-top:1px solid var(--line)}
+  .sizes-dlg__foot .btn{flex:1}
+  .sizes__row strong{font-size:22px}
+}
