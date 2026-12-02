@@ -13,8 +13,8 @@ const LED = ['#00A8E8', '#D1006F', '#FFE600'].map((c) => new Color(c));
 const DAYS = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
 
 function usePhoto(art: Art | null, scale: number, fit: FitMode) {
-  return useCanvasTexture(600, 600, (ctx, w, h) => {
-    roundRectPath(ctx, 0, 0, w, h, 40);
+  return useCanvasTexture(1024, 1024, (ctx, w, h) => {
+    roundRectPath(ctx, 0, 0, w, h, 68);
     ctx.save();
     ctx.clip();
     ctx.fillStyle = '#FFFFFF';
@@ -84,15 +84,15 @@ export function LedClock({ top, left, right, scale, fit }: Props) {
       {/* Fotos: arriba, izquierda y derecha */}
       <mesh position={[0, face, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[pw, pw]} />
-        <meshStandardMaterial map={topTex} transparent roughness={0.4} />
+        <meshStandardMaterial map={topTex} transparent roughness={0.4} toneMapped={false} />
       </mesh>
       <mesh position={[-face, 0, 0]} rotation={[0, -Math.PI / 2, 0]}>
         <planeGeometry args={[pw, pw]} />
-        <meshStandardMaterial map={leftTex} transparent roughness={0.4} />
+        <meshStandardMaterial map={leftTex} transparent roughness={0.4} toneMapped={false} />
       </mesh>
       <mesh position={[face, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
         <planeGeometry args={[pw, pw]} />
-        <meshStandardMaterial map={rightTex} transparent roughness={0.4} />
+        <meshStandardMaterial map={rightTex} transparent roughness={0.4} toneMapped={false} />
       </mesh>
     </group>
   );

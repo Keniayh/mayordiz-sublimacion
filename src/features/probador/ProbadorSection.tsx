@@ -8,7 +8,8 @@ import type { Art, FitMode } from './lib/art';
 import { TeePlacement } from './placement/TeePlacement';
 import { Modal } from '@/shared/ui/Modal';
 import { CloseIcon } from '@/shared/ui/icons';
-import { DEFAULT_PLACEMENTS, placeOf, placementLine, sizeText, withAspect, type Face, type Placements } from './placement/teePlacement';
+import { DEFAULT_PLACEMENTS, MAX_W, fitPlacement, placeOf, placementLine, sizeText, withAspect, type Face, type Placements } from './placement/teePlacement';
+import { SendImages } from './SendImages';
 import { whatsappLink } from '@/shared/lib/whatsapp';
 import { UploadIcon } from '@/shared/ui/icons';
 import './probador.css';
@@ -35,7 +36,9 @@ export function ProbadorSection({ request }: Props) {
   const [fits, setFits] = useState<Record<string, FitMode>>({});
   const drag = useRef<{ x: number; rot: number; id: number; moved: boolean } | null>(null);
   const [webgl] = useState(hasWebGL);
-  const { imgs, error, setError, store, remove } = useUploads();
+  const { imgs, latest, error, setError, store, remove } = useUploads();
+  const [sendImages, setSendImages] = useState(true);
+  const [sentText, setSentText] = useState(false);
   const defaultArt = useDefaultArt();
 
   useEffect(() => {
@@ -53,11 +56,17 @@ export function ProbadorSection({ request }: Props) {
   const canOrient = pid === 'rompecabezas' || pid === 'aluminio';
   const orientation = orient[pid] ?? 'horizontal';
 
+  // Imagen de cada cara: la propia de este producto; si no tiene, la última que se subió
+  // (así al pasar de la camiseta al pocillo se ve la misma imagen); si no hay ninguna, la de muestra.
+  // Solo se toma prestada la imagen cuando este producto todavía no tiene ninguna propia
+  // (si ya subiste el frente de la camiseta, la espalda vacía no copia el frente).
+  const ownUpload = (slotId: string) => imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`];
+  const productHasOwn = Object.keys(imgs).some((k) => k.startsWith(`${pid}:`));
+  const shared = productHasOwn ? null : latest;
   const artFor = useMemo(() => (slotId: string): Art | null => {
-    const u = imgs[`${pid}:${isSame ? 'todas' : slotId}`];
-    if (u) return u.art;
-    return defaultArt;
-  }, [imgs, pid, isSame, defaultArt]);
+    const u = imgs[`${pid}:${isSame ? 'todas' : slotId}`] ?? imgs[`${pid}:todas`] ?? shared;
+    return u ? u.art : defaultArt;
+  }, [imgs, pid, isSame, defaultArt, shared]);
 
   const fit: FitMode = fits[pid] ?? 'contain';
   const teeSlot = (f: Face) => (f === 'frente' ? 'frente' : 'espalda');
@@ -65,10 +74,37 @@ export function ProbadorSection({ request }: Props) {
     const c = defaultArt?.src as HTMLCanvasElement | undefined;
     return c && 'toDataURL' in c ? c.toDataURL('image/png') : null;
   }, [defaultArt]);
-  const teePreviewUrl = (f: Face) => imgs[keyFor(teeSlot(f))]?.url ?? defaultUrl;
+  const teePreviewUrl = (f: Face) => (ownUpload(teeSlot(f)) ?? shared)?.url ?? defaultUrl;
   const pickTeeFace = (f: Face) => { setTeeFace(f); setRot('camiseta', f === 'frente' ? 0 : 180); };
+  // Cara de la camiseta que se está viendo en 3D (para que la barra de tamaño sepa cuál cambiar)
+  const visibleFace: Face = Math.cos(((rots.camiseta ?? 0) * Math.PI) / 180) >= 0 ? 'frente' : 'espalda';
+  const setFaceWidth = (f: Face, w: number) => setPlacements((pl) => {
+    const p = pl[f];
+    return { ...pl, [f]: fitPlacement({ ...p, w, preset: null }) };
+  });
 
-  const filled = cur.slots.filter((s) => imgs[keyFor(s.id)]).map((s) => s.label);
+  // Si la camiseta usa la imagen de otro producto, el recuadro toma la forma de esa imagen
+  useEffect(() => {
+    if (!latest) return;
+    setPlacements((pl) => {
+      let changed = false;
+      const next = { ...pl };
+      (['frente', 'espalda'] as Face[]).forEach((f) => {
+        const hasOwn = Object.keys(imgs).some((k) => k.startsWith('camiseta:'));
+        const own = imgs[`camiseta:${f}`] ?? imgs['camiseta:todas'];
+        const src = own ?? (hasOwn ? null : latest);
+        if (!src) return;
+        const art = src.art;
+        const a = art.w / Math.max(1, art.h);
+        if (Math.abs(pl[f].aspect - a) > 0.001) { next[f] = withAspect(pl[f], a); changed = true; }
+      });
+      return changed ? next : pl;
+    });
+  }, [latest, imgs]);
+
+  const filled = cur.slots.filter((s) => ownUpload(s.id) || shared).map((s) => s.label);
+  // Imágenes que se mandarían con el pedido (sin repetir)
+  const filesToSend = Array.from(new Set(cur.slots.map((s) => ownUpload(s.id) ?? shared).filter(Boolean))).map((u) => u!.file);
   const baseMessage = buildTryOnMessage({ product: cur, filledSlots: filled, multi, same: isSame, wrapAll, mugInner, orientation: canOrient ? orientation : undefined });
   const message = pid === 'camiseta'
     ? `${baseMessage}\n${placementLine('frente', placements.frente)}\n${placementLine('espalda', placements.espalda)}`
@@ -128,13 +164,13 @@ export function ProbadorSection({ request }: Props) {
           <div className="tryon__slots">
             {rows.map((s) => (
               <div key={s.key} className="slot" data-has={Boolean(s.upload)}>
-                <div className="slot__thumb" aria-hidden="true">{s.upload ? <img src={s.upload.url} alt="" /> : <UploadIcon />}</div>
+                <div className="slot__thumb" aria-hidden="true" data-shared={!s.upload && Boolean(shared)}>{s.upload ? <img src={s.upload.url} alt="" /> : shared ? <img src={shared.url} alt="" /> : <UploadIcon />}</div>
                 <div className="slot__text">
                   <strong>{s.label}</strong>
-                  <span>{s.upload ? s.upload.name : 'Sin imagen'}</span>
+                  <span>{s.upload ? s.upload.name : shared ? 'Usando tu última imagen' : 'Sin imagen'}</span>
                 </div>
                 <label className="slot__btn">
-                  {s.upload ? 'Cambiar' : 'Subir'}
+                  {s.upload ? 'Cambiar' : shared ? 'Otra' : 'Subir'}
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -167,9 +203,14 @@ export function ProbadorSection({ request }: Props) {
         {pid === 'camiseta' ? (
           <div className="tryon__group">
             <span className="mono-label" style={{ color: 'var(--eyebrow)' }}>3 · MEDIDAS DEL ESTAMPADO</span>
+            <label htmlFor="tamano-camiseta" className="mono-label" style={{ color: 'var(--ink-2)' }}>{`TAMAÑO · ${visibleFace === 'frente' ? 'FRENTE' : 'ESPALDA'} · ${sizeText(placements[visibleFace]).toUpperCase()}`}</label>
+            <input id="tamano-camiseta" type="range" min={5} max={MAX_W} step={1} value={Math.round(placements[visibleFace].w)}
+              onChange={(e) => setFaceWidth(visibleFace, Number(e.target.value))} className="tryon__range"
+              aria-describedby="tamano-camiseta-ayuda" />
+            <p id="tamano-camiseta-ayuda" className="tryon__tip">Cambia la cara que estás viendo en 3D. Gira la camiseta para ajustar la otra.</p>
             <div className="sizes">
               {(['frente', 'espalda'] as Face[]).map((f) => (
-                <button key={f} type="button" className="sizes__row" onClick={() => { pickTeeFace(f); setSizesOpen(true); }}>
+                <button key={f} type="button" className="sizes__row" data-visible={visibleFace === f} onClick={() => { pickTeeFace(f); setSizesOpen(true); }}>
                   <span className="sizes__face">{f === 'frente' ? 'Frente' : 'Espalda'}</span>
                   <strong>{sizeText(placements[f])}</strong>
                   <span className="sizes__place">{placeOf(placements[f], f)}</span>
@@ -246,7 +287,17 @@ export function ProbadorSection({ request }: Props) {
         )}
 
         <p className="tryon__tip">{cur.tip}</p>
-        <a href={whatsappLink(message)} target="_blank" rel="noopener" className="btn btn--lg btn--secondary">{`Pedir ${cur.name} por WhatsApp`}</a>
+        {filesToSend.length > 0 && (
+          <label className="tryon__check">
+            <input type="checkbox" checked={sendImages} onChange={() => { setSendImages(!sendImages); setSentText(false); }} />
+            Enviar también mi imagen y la vista previa (opcional)
+          </label>
+        )}
+        <a href={whatsappLink(message)} target="_blank" rel="noopener" className="btn btn--lg btn--secondary"
+          onClick={() => setSentText(filesToSend.length > 0 && sendImages)}>{`Pedir ${cur.name} por WhatsApp`}</a>
+        {sentText && sendImages && filesToSend.length > 0 && (
+          <SendImages files={filesToSend} productName={cur.label} onDone={() => setSentText(false)} />
+        )}
       </div>
 
       {/* Vista previa 3D */}

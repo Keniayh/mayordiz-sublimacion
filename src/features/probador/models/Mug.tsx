@@ -8,7 +8,7 @@ type Props = { artA: Art | null; artB: Art | null; artWrap: Art | null; wrapAll:
 // Pocillo blanco típico de sublimación (11 oz): 9,5 cm de alto × 8,2 cm de diámetro.
 const R = 1;
 const H = 2 * R * (9.5 / 8.2);
-const TEX_W = 2400;
+const TEX_W = 3072;
 const TEX_H = Math.round(TEX_W / ((2 * Math.PI * R) / H));
 const MARGIN = 0.05; // borde blanco arriba y abajo, como la zona que no se imprime
 
@@ -39,7 +39,7 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
       {/* Pared exterior con el diseño */}
       <mesh castShadow>
         <cylinderGeometry args={[R, R, H, 128, 1, true, Math.PI / 2, Math.PI * 2]} />
-        <meshPhysicalMaterial map={wall} roughness={0.28} clearcoat={0.7} clearcoatRoughness={0.15} />
+        <meshPhysicalMaterial map={wall} roughness={0.28} clearcoat={0.7} clearcoatRoughness={0.15} toneMapped={false} />
       </mesh>
       {/* Pared interior */}
       <mesh>

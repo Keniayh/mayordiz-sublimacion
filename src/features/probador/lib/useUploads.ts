@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Art } from './art';
 
-export type Upload = { url: string; name: string; art: Art };
+export type Upload = { url: string; name: string; art: Art; file: File; at: number };
 
 const OK_TYPES = /^image\/(png|jpeg|webp)$/;
 
@@ -24,7 +24,7 @@ export function useUploads() {
       const art: Art = { src: img, w: img.naturalWidth, h: img.naturalHeight, mine: true };
       setImgs((prev) => {
         if (prev[key]) URL.revokeObjectURL(prev[key].url);
-        return { ...prev, [key]: { url, name: file.name, art } };
+        return { ...prev, [key]: { url, name: file.name, art, file, at: Date.now() } };
       });
       setError(img.naturalWidth < 300 || img.naturalHeight < 300 ? 'Tu imagen es pequeña: en la vista se ve bien, pero impresa puede salir borrosa. Si tienes una más grande, mejor.' : '');
       after?.(art);
@@ -43,5 +43,8 @@ export function useUploads() {
     });
   }, []);
 
-  return { imgs, error, setError, store, remove };
+  // La última imagen subida (en cualquier producto): se usa en los productos que aún no tienen la suya
+  const latest = Object.values(imgs).sort((a, b) => b.at - a.at)[0] ?? null;
+
+  return { imgs, latest, error, setError, store, remove };
 }

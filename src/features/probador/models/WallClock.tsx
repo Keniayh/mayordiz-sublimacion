@@ -21,7 +21,7 @@ function Hand({ length, width, color, z, refObj }: { length: number; width: numb
 }
 
 export function WallClock({ art, scale, fit }: Props) {
-  const tex = useCanvasTexture(900, 900, (ctx, w, h) => {
+  const tex = useCanvasTexture(1400, 1400, (ctx, w, h) => {
     ctx.fillStyle = '#EEF0F3'; // fondo blanco grisáceo
     ctx.fillRect(0, 0, w, h);
     drawArt(ctx, art, 0, 0, w, h, scale, fit);
@@ -55,7 +55,7 @@ export function WallClock({ art, scale, fit }: Props) {
       {/* Foto */}
       <mesh position={[0, 0, z - 0.004]}>
         <circleGeometry args={[R, 128]} />
-        <meshStandardMaterial map={tex} roughness={0.5} />
+        <meshStandardMaterial map={tex} roughness={0.5} toneMapped={false} />
       </mesh>
       {/* Vidrio que refleja */}
       <mesh position={[0, 0, z + 0.002]}>

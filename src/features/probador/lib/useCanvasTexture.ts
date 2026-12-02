@@ -14,7 +14,7 @@ export function useCanvasTexture(
     c.height = Math.round(height);
     const t = new CanvasTexture(c);
     t.colorSpace = SRGBColorSpace;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     return { canvas: c, texture: t };
   }, [width, height]);
 

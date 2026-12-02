@@ -10,7 +10,7 @@ const T = 0.04;
 export function AluminumSheet({ art, scale, orientation, fit }: Props) {
   const vertical = orientation === 'vertical';
   const w = vertical ? 1.8 : 2.7, h = vertical ? 2.7 : 1.8;
-  const px = 300;
+  const px = 600;
 
   const tex = useCanvasTexture(w * px, h * px, (ctx, cw, ch) => {
     roundRectPath(ctx, 0, 0, cw, ch, 0.08 * px);
@@ -45,7 +45,7 @@ export function AluminumSheet({ art, scale, orientation, fit }: Props) {
       </RoundedBox>
       <mesh position={[0, 0, T / 2 + 0.002]}>
         <planeGeometry args={[w, h]} />
-        <meshPhysicalMaterial map={tex} transparent metalness={0.35} roughness={0.18} clearcoat={1} clearcoatRoughness={0.05} />
+        <meshPhysicalMaterial map={tex} transparent metalness={0.2} roughness={0.2} clearcoat={1} clearcoatRoughness={0.05} toneMapped={false} />
       </mesh>
       {screw(-sx, sy)}{screw(sx, sy)}{screw(-sx, -sy)}{screw(sx, -sy)}
     </group>

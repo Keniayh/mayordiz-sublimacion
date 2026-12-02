@@ -18,6 +18,8 @@ export function drawArt(
   let dw: number, dh: number;
   if ((useMode === 'cover') === (aspect > area)) { dh = h * scale; dw = dh * aspect; } else { dw = w * scale; dh = dw / aspect; }
   ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high'; // al reducir fotos grandes, sin perder nitidez
   ctx.beginPath();
   ctx.rect(x, y, w, h);
   ctx.clip();

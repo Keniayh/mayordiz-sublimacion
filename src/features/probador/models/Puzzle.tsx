@@ -17,7 +17,7 @@ export function Puzzle({ art, scale, orientation, fit }: Props) {
   const vertical = orientation === 'vertical';
   const cols = vertical ? ROWS_SHORT : COLS_LONG, rows = vertical ? COLS_LONG : ROWS_SHORT;
   const w = vertical ? SHORT : LONG, h = vertical ? LONG : SHORT;
-  const px = 820;                          // píxeles por unidad de la textura
+  const px = 1000;                          // píxeles por unidad de la textura
   const cw = Math.round(w * px), ch = Math.round(h * px);
 
   const tex = useCanvasTexture(cw, ch, (ctx, W, H) => {
@@ -55,7 +55,7 @@ export function Puzzle({ art, scale, orientation, fit }: Props) {
       </RoundedBox>
       <mesh position={[0, 0, T / 2 + 0.002]}>
         <planeGeometry args={[w - 0.01, h - 0.01]} />
-        <meshStandardMaterial map={tex} bumpMap={bump} bumpScale={0.8} roughness={0.5} />
+        <meshStandardMaterial map={tex} bumpMap={bump} bumpScale={0.8} roughness={0.5} toneMapped={false} />
       </mesh>
     </group>
   );

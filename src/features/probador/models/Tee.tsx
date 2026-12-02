@@ -34,7 +34,7 @@ function decalOf(p: Placement, face: 'frente' | 'espalda') {
 }
 
 function usePrint(art: Art | null, p: Placement) {
-  const W = 800, H = Math.max(40, Math.round(800 / p.aspect));
+  const W = 1600, H = Math.max(80, Math.min(2400, Math.round(1600 / p.aspect)));
   return useCanvasTexture(W, H, (ctx, cw, ch) => drawArt(ctx, art, 0, 0, cw, ch, 1, 'contain'), [art, p.aspect]);
 }
 
@@ -50,6 +50,7 @@ export function Tee({ front, back, placements }: Props) {
     m.color.set('#F4F4F7');
     m.roughness = 0.9;
     m.aoMapIntensity = 0.45; // sombras de pliegues más suaves (sobre todo en la espalda)
+    m.normalScale.multiplyScalar(0.3); // tela más lisa: se nota menos la rugosidad del tejido
     return m;
   }, [materials]);
   useEffect(() => () => fabric.dispose(), [fabric]);
@@ -63,10 +64,10 @@ export function Tee({ front, back, placements }: Props) {
     <group scale={4.6} position={[0, 0.25, 0]}>
       <mesh geometry={nodes.T_Shirt_male.geometry} material={fabric} castShadow receiveShadow dispose={null}>
         <Decal key={`f-${f.scale.join()}-${f.position.join()}`} position={f.position} rotation={f.rotation} scale={f.scale}>
-          <meshStandardMaterial map={frontTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} />
+          <meshStandardMaterial map={frontTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} toneMapped={false} />
         </Decal>
         <Decal key={`b-${b.scale.join()}-${b.position.join()}`} position={b.position} rotation={b.rotation} scale={b.scale}>
-          <meshStandardMaterial map={backTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} />
+          <meshStandardMaterial map={backTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} toneMapped={false} />
         </Decal>
       </mesh>
     </group>
