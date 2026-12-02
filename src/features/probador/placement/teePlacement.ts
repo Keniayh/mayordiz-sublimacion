@@ -8,9 +8,9 @@ export type Face = 'frente' | 'espalda';
 export type Placement = { cx: number; top: number; w: number; aspect: number; preset: string | null; rot?: number };
 export type Placements = Record<Face, Placement>;
 
-/** Tamaño máximo del estampado (un poco más grande que una hoja A3; por confirmar con Adriana según su plancha). */
-export const MAX_W = 34;
-export const MAX_H = 50;
+/** Tamaño máximo del estampado: casi todo el ancho de una camiseta M (50 cm) y buena parte del largo. Ajustar según la plancha de Adriana. */
+export const MAX_W = 40;
+export const MAX_H = 55;
 export const MIN_W = 5;
 export const HALF_WIDTH = 25;
 export const BODY_LENGTH = 82;
