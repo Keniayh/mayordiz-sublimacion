@@ -9,7 +9,6 @@ import { TeePlacement } from './placement/TeePlacement';
 import { Modal } from '@/shared/ui/Modal';
 import { CloseIcon } from '@/shared/ui/icons';
 import { DEFAULT_PLACEMENTS, MAX_W, fitPlacement, placeOf, placementLine, sizeText, withAspect, type Face, type Placements } from './placement/teePlacement';
-import { SendImages } from './SendImages';
 import { whatsappLink } from '@/shared/lib/whatsapp';
 import { UploadIcon } from '@/shared/ui/icons';
 import './probador.css';
@@ -37,8 +36,6 @@ export function ProbadorSection({ request }: Props) {
   const drag = useRef<{ x: number; rot: number; id: number; moved: boolean } | null>(null);
   const [webgl] = useState(hasWebGL);
   const { imgs, latest, error, setError, store, remove } = useUploads();
-  const [sendImages, setSendImages] = useState(true);
-  const [sentText, setSentText] = useState(false);
   const defaultArt = useDefaultArt();
 
   useEffect(() => {
@@ -111,7 +108,7 @@ export function ProbadorSection({ request }: Props) {
 
   const filled = cur.slots.filter((s) => ownUpload(s.id) || shared).map((s) => s.label);
   // Imágenes que se mandarían con el pedido (sin repetir)
-  const filesToSend = Array.from(new Set(cur.slots.map((s) => ownUpload(s.id) ?? shared).filter(Boolean))).map((u) => u!.file);
+  const hasArt = filled.length > 0;
   const baseMessage = buildTryOnMessage({ product: cur, filledSlots: filled, multi, same: isSame, wrapAll, mugInner, orientation: canOrient ? orientation : undefined });
   const message = pid === 'camiseta'
     ? `${baseMessage}\n${placementLine('frente', placements.frente)}\n${placementLine('espalda', placements.espalda)}`
@@ -294,17 +291,8 @@ export function ProbadorSection({ request }: Props) {
         )}
 
         <p className="tryon__tip">{cur.tip}</p>
-        {filesToSend.length > 0 && (
-          <label className="tryon__check">
-            <input type="checkbox" checked={sendImages} onChange={() => { setSendImages(!sendImages); setSentText(false); }} />
-            Enviar también mi imagen y la vista previa (opcional)
-          </label>
-        )}
-        <a href={whatsappLink(message)} target="_blank" rel="noopener" className="btn btn--lg btn--secondary"
-          onClick={() => setSentText(filesToSend.length > 0 && sendImages)}>{`Pedir ${cur.name} por WhatsApp`}</a>
-        {sentText && sendImages && filesToSend.length > 0 && (
-          <SendImages files={filesToSend} productName={cur.label} onDone={() => setSentText(false)} />
-        )}
+        <a href={whatsappLink(message)} target="_blank" rel="noopener" className="btn btn--lg btn--secondary">{`Pedir ${cur.name} por WhatsApp`}</a>
+        {hasArt && <p className="tryon__tip">Cuando se abra el chat, adjunta ahí tu imagen.</p>}
       </div>
 
       {/* Vista previa 3D */}
