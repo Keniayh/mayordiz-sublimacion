@@ -30,6 +30,8 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
   // En la espalda se ve desde atrás: el lado izquierdo de quien la lleva queda a la izquierda del dibujo.
   const sign = face === 'frente' ? 1 : -1;
   const h = heightOf(p);
+  const angle = p.rot ?? 0;
+  const setAngle = (a: number) => onChange({ ...p, rot: Math.max(-180, Math.min(180, Math.round(a))), preset: p.preset });
   const r = { x: 150 + (sign * p.cx - p.w / 2) * K, y: y0 + p.top * K, w: p.w * K, h: h * K };
 
   const toSvg = (e: PointerEvent<SVGSVGElement>) => {
@@ -90,11 +92,13 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
           <path d={NECK[face]} fill="none" stroke="#CFCADB" strokeWidth="4" />
           <rect x={150 - (MAX_W / 2) * K} y={y0} width={MAX_W * K} height={MAX_H * K} fill="none" stroke="#B9B4C8" strokeWidth="0.8" strokeDasharray="3 3" />
           <text x={150} y={y0 + MAX_H * K + 9} textAnchor="middle" className="place__zone">MÁXIMO {MAX_W} × {MAX_H} CM</text>
-          {previewUrl
-            ? <image href={previewUrl} x={r.x} y={r.y} width={r.w} height={r.h} preserveAspectRatio="xMidYMid meet" />
-            : <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#ECEAF3" />}
-          <rect data-role="move" x={r.x} y={r.y} width={r.w} height={r.h} fill="rgba(209,0,111,0.05)" stroke="#D1006F" strokeWidth="1.2" className="place__move" />
-          <circle data-role="resize" cx={r.x + r.w} cy={r.y + r.h} r="6" fill="#D1006F" stroke="#FFFFFF" strokeWidth="1.6" className="place__resize" />
+          <g transform={`rotate(${angle} ${r.x + r.w / 2} ${r.y + r.h / 2})`}>
+            {previewUrl
+              ? <image href={previewUrl} x={r.x} y={r.y} width={r.w} height={r.h} preserveAspectRatio="xMidYMid meet" />
+              : <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="#ECEAF3" />}
+            <rect data-role="move" x={r.x} y={r.y} width={r.w} height={r.h} fill="rgba(209,0,111,0.05)" stroke="#D1006F" strokeWidth="1.2" className="place__move" />
+            <circle data-role="resize" cx={r.x + r.w} cy={r.y + r.h} r="6" fill="#D1006F" stroke="#FFFFFF" strokeWidth="1.6" className="place__resize" />
+          </g>
         </svg>
       </div>
 
@@ -115,6 +119,14 @@ export function TeePlacement({ face, onFace, value: p, onChange, previewUrl }: P
       <label className="mono-label place__label" htmlFor="ancho-camiseta">{`ANCHO · ${Math.round(p.w)} CM`}</label>
       <input id="ancho-camiseta" type="range" min={5} max={MAX_W} step={1} value={Math.round(p.w)} className="tryon__range"
         onChange={(e) => onChange(fitPlacement({ ...p, w: Number(e.target.value), preset: null }))} />
+
+      <label className="mono-label place__label place__rotlabel" htmlFor="giro-camiseta">{`GIRAR LA IMAGEN · ${angle}°`}</label>
+      <div className="place__rot">
+        <button type="button" className="btn btn--outline place__btn" aria-label="Girar 90 grados a la izquierda" onClick={() => setAngle(angle - 90 < -180 ? angle + 270 : angle - 90)}>↺ 90°</button>
+        <input id="giro-camiseta" type="range" min={-180} max={180} step={1} value={angle} className="tryon__range" onChange={(e) => setAngle(Number(e.target.value))} />
+        <button type="button" className="btn btn--outline place__btn" aria-label="Girar 90 grados a la derecha" onClick={() => setAngle(angle + 90 > 180 ? angle - 270 : angle + 90)}>↻ 90°</button>
+        <button type="button" className="btn btn--outline place__btn" disabled={angle === 0} onClick={() => setAngle(0)}>Sin giro</button>
+      </div>
 
       <div className="place__where">
         {placeButtons.map(([k, label]) => <button key={k} type="button" className="btn btn--outline place__btn" onClick={() => place(k)}>{label}</button>)}

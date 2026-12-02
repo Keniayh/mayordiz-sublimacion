@@ -28,7 +28,8 @@ function decalOf(p: Placement, face: 'frente' | 'espalda') {
   const y = NECK[face] - (p.top + h / 2) * SV;
   return {
     position: [p.cx * S, y, face === 'frente' ? 0.12 : -0.12] as [number, number, number],
-    rotation: [0, face === 'frente' ? 0 : Math.PI, 0] as [number, number, number],
+    // El giro elegido en la plantilla (en la espalda se ve desde atrás, por eso el signo cambia)
+    rotation: [0, face === 'frente' ? 0 : Math.PI, (face === 'frente' ? -1 : 1) * ((p.rot ?? 0) * Math.PI) / 180] as [number, number, number],
     scale: [p.w * S, h * S, 0.14] as [number, number, number]
   };
 }
@@ -63,10 +64,10 @@ export function Tee({ front, back, placements }: Props) {
   return (
     <group scale={4.6} position={[0, 0.25, 0]}>
       <mesh geometry={nodes.T_Shirt_male.geometry} material={fabric} castShadow receiveShadow dispose={null}>
-        <Decal key={`f-${f.scale.join()}-${f.position.join()}`} position={f.position} rotation={f.rotation} scale={f.scale}>
+        <Decal key={`f-${f.scale.join()}-${f.position.join()}-${f.rotation[2]}`} position={f.position} rotation={f.rotation} scale={f.scale}>
           <meshStandardMaterial map={frontTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} toneMapped={false} />
         </Decal>
-        <Decal key={`b-${b.scale.join()}-${b.position.join()}`} position={b.position} rotation={b.rotation} scale={b.scale}>
+        <Decal key={`b-${b.scale.join()}-${b.position.join()}-${b.rotation[2]}`} position={b.position} rotation={b.rotation} scale={b.scale}>
           <meshStandardMaterial map={backTex} transparent roughness={0.95} polygonOffset polygonOffsetFactor={-4} depthTest depthWrite={false} toneMapped={false} />
         </Decal>
       </mesh>

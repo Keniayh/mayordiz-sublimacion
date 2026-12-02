@@ -5,19 +5,19 @@
  * top = distancia desde el cuello hasta el borde de arriba del diseño.
  */
 export type Face = 'frente' | 'espalda';
-export type Placement = { cx: number; top: number; w: number; aspect: number; preset: string | null };
+export type Placement = { cx: number; top: number; w: number; aspect: number; preset: string | null; rot?: number };
 export type Placements = Record<Face, Placement>;
 
-/** Tamaño máximo que cabe en la plancha (por confirmar con Adriana). */
-export const MAX_W = 30;
-export const MAX_H = 40;
+/** Tamaño máximo del estampado (un poco más grande que una hoja A3; por confirmar con Adriana según su plancha). */
+export const MAX_W = 34;
+export const MAX_H = 44;
 export const MIN_W = 5;
 export const HALF_WIDTH = 25;
 export const BODY_LENGTH = 82;
 
 export const DEFAULT_PLACEMENTS: Placements = {
-  frente: { cx: 0, top: 8, w: 21, aspect: 21 / 28, preset: 'carta' },
-  espalda: { cx: 0, top: 6, w: 30, aspect: 30 / 40, preset: 'completa' }
+  frente: { cx: 0, top: 7, w: 24, aspect: 24 / 30, preset: 'mediano' },
+  espalda: { cx: 0, top: 5, w: 32, aspect: 32 / 42, preset: 'completa' }
 };
 
 export type Preset = { id: string; label: string; hint: string; value: Omit<Placement, 'preset'> };
@@ -26,13 +26,15 @@ export const PRESETS: Record<Face, Preset[]> = {
   frente: [
     { id: 'logo', label: 'Logo en el pecho', hint: '10 × 10 cm', value: { cx: 10, top: 6, w: 10, aspect: 1 } },
     { id: 'carta', label: 'Frente carta', hint: '21 × 28 cm', value: { cx: 0, top: 8, w: 21, aspect: 21 / 28 } },
-    { id: 'completa', label: 'Frente completo', hint: '30 × 40 cm', value: { cx: 0, top: 5, w: 30, aspect: 30 / 40 } },
+    { id: 'mediano', label: 'Frente grande', hint: '24 × 30 cm', value: { cx: 0, top: 7, w: 24, aspect: 24 / 30 } },
+    { id: 'completa', label: 'Frente completo', hint: '32 × 42 cm', value: { cx: 0, top: 5, w: 32, aspect: 32 / 42 } },
     { id: 'franja', label: 'Franja en el pecho', hint: '28 × 8 cm', value: { cx: 0, top: 8, w: 28, aspect: 28 / 8 } }
   ],
   espalda: [
     { id: 'nombre', label: 'Nombre arriba', hint: '28 × 8 cm', value: { cx: 0, top: 4, w: 28, aspect: 28 / 8 } },
     { id: 'carta', label: 'Espalda carta', hint: '21 × 28 cm', value: { cx: 0, top: 8, w: 21, aspect: 21 / 28 } },
-    { id: 'completa', label: 'Espalda completa', hint: '30 × 40 cm', value: { cx: 0, top: 6, w: 30, aspect: 30 / 40 } },
+    { id: 'mediano', label: 'Espalda grande', hint: '26 × 34 cm', value: { cx: 0, top: 6, w: 26, aspect: 26 / 34 } },
+    { id: 'completa', label: 'Espalda completa', hint: '32 × 42 cm', value: { cx: 0, top: 5, w: 32, aspect: 32 / 42 } },
     { id: 'nuca', label: 'Logo en la nuca', hint: '8 × 8 cm', value: { cx: 0, top: 2, w: 8, aspect: 1 } }
   ]
 };
@@ -61,12 +63,17 @@ export const sizeText = (p: Placement) => `${Math.round(p.w)} × ${Math.round(he
 
 export function placeOf(p: Placement, face: Face): string {
   const h = heightOf(p);
-  if (p.w >= 26) return face === 'frente' ? 'frente completo' : 'espalda completa';
+  if (p.w >= 28) return face === 'frente' ? 'frente completo' : 'espalda completa';
   if (p.cx >= 6) return face === 'frente' ? 'pecho izquierdo' : 'lado izquierdo de la espalda';
   if (p.cx <= -6) return face === 'frente' ? 'pecho derecho' : 'lado derecho de la espalda';
   if (p.top + h / 2 > 30) return face === 'frente' ? 'centro, más abajo' : 'centro de la espalda, más abajo';
   return face === 'frente' ? 'centro del pecho' : 'parte alta de la espalda';
 }
 
+const rotText = (p: Placement) => {
+  const r = Math.round(((p.rot ?? 0) % 360 + 360) % 360);
+  return r === 0 ? '' : `, girado ${r > 180 ? r - 360 : r}°`;
+};
+
 export const placementLine = (face: Face, p: Placement) =>
-  `${face === 'frente' ? 'Frente' : 'Espalda'}: ${placeOf(p, face)}, ${sizeText(p)}`;
+  `${face === 'frente' ? 'Frente' : 'Espalda'}: ${placeOf(p, face)}, ${sizeText(p)}${rotText(p)}`;
