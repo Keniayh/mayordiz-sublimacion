@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useGLTF } from '@react-three/drei';
-import { RepeatWrapping, type Mesh } from 'three';
+import { RepeatWrapping, type BufferGeometry, type Mesh } from 'three';
 import { drawArt, type FitMode, type Art } from '../lib/art';
 import { useCanvasTexture } from '../lib/useCanvasTexture';
 
@@ -36,6 +36,9 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
     }
   }, [artA, artB, artWrap, wrapAll, scale, fit]);
 
+  const handle = useMemo(() => squareHandle(nodes.Handle.geometry), [nodes.Handle.geometry]);
+  useEffect(() => () => handle.dispose(), [handle]);
+
   useEffect(() => {
     if (!wall) return;
     wall.wrapS = RepeatWrapping;
@@ -51,11 +54,39 @@ export function Mug({ artA, artB, artWrap, wrapAll, scale, inner, fit }: Props) 
       <mesh geometry={nodes.Inside.geometry} receiveShadow>
         <meshPhysicalMaterial color={inner} roughness={0.3} clearcoat={0.6} />
       </mesh>
-      <mesh geometry={nodes.Handle.geometry} castShadow receiveShadow>
+      <mesh geometry={handle} castShadow receiveShadow>
         <meshPhysicalMaterial color={inner} roughness={0.28} clearcoat={0.7} />
       </mesh>
     </group>
   );
+}
+
+// Asa del modelo: un aro de centro (0,051; 0,0494) m, radio ≈ 0,0247 m y tubo de ≈ 0,005 m.
+const HC = { x: 0.051, y: 0.0494, r: 0.0247 };
+const SQUARE = 0.45; // qué tanto se acerca el aro a un rectángulo redondeado (0 = redondo, 1 = del todo)
+
+/**
+ * Vuelve el asa un poco más rectangular: cada punto se mueve junto con su punto del aro central,
+ * así el grosor del tubo no cambia. Cerca de la pared no se toca, para no dañar la unión.
+ */
+function squareHandle(src: BufferGeometry) {
+  const g = src.clone();
+  const pos = g.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i);
+    const phi = Math.atan2(y - HC.y, x - HC.x);
+    const a = Math.abs(phi) * (180 / Math.PI);
+    const t = Math.min(1, Math.max(0, (112 - a) / 30)); // 0 en la unión con la pared, 1 ya en el asa
+    const w = t * t * (3 - 2 * t);
+    // Rectángulo de esquinas redondeadas (superelipse de grado 4): cambia suave, sin picos
+    const sq = Math.pow(Math.pow(Math.abs(Math.cos(phi)), 4) + Math.pow(Math.abs(Math.sin(phi)), 4), -1 / 4);
+    const f = 1 + SQUARE * w * (sq - 1);
+    const d = HC.r * (f - 1);
+    pos.setXY(i, x + Math.cos(phi) * d, y + Math.sin(phi) * d);
+  }
+  pos.needsUpdate = true;
+  g.computeBoundingSphere();
+  return g;
 }
 
 useGLTF.preload(MODEL_URL);
