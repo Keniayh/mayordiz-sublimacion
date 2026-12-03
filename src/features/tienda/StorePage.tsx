@@ -6,6 +6,7 @@ import { ProbadorSection, type ProbadorId } from '@/features/probador';
 import { Splash } from './Splash';
 import { Header } from './Header';
 import { Hero } from './Hero';
+import { Collage } from './Collage';
 import { Ribbon } from './Ribbon';
 import { WhySection, WorksSection } from './InfoSections';
 import { OrderCta } from './OrderCta';
@@ -34,6 +35,7 @@ export function StorePage() {
         <Hero />
         <Ribbon />
         <CatalogSection onOpen={setDetail} />
+        <Collage />
         <section id="probador" className="block probador-block">
           <div className="wrap probador-block__inner">
             <div className="probador-block__head">

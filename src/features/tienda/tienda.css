@@ -119,3 +119,13 @@ section[id]{scroll-margin-top:84px}
   .hero__row{padding-top:48px;padding-bottom:64px}
   .why,.works,.cta,.probador-block__inner{padding-top:64px;padding-bottom:64px}
 }
+
+/* Collage de productos antes del probador */
+.collage{padding:8px 0 0}
+.collage__scroll{max-width:1440px;margin:0 auto;padding:0 24px}
+.collage__scroll img{display:block;width:100%;height:auto;border-radius:20px}
+@media (max-width:760px){
+  .collage__scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 16px}
+  .collage__scroll::-webkit-scrollbar{display:none}
+  .collage__scroll img{width:auto;height:300px;max-width:none;border-radius:16px}
+}
