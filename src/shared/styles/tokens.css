@@ -22,7 +22,3 @@
   --wrap:1240px;
   --ease-out:cubic-bezier(.2,.8,.2,1);
 }
-
-/* Pantallas grandes (24" o más): el contenido usa más ancho para no quedar pequeño en el centro */
-@media (min-width:1600px){:root{--wrap:1480px}}
-@media (min-width:1900px){:root{--wrap:1680px}}

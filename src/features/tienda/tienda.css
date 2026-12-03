@@ -132,12 +132,6 @@ section[id]{scroll-margin-top:84px}
   .collage__scroll img{width:auto;height:300px;max-width:none;-webkit-mask-image:none;mask-image:none}
 }
 
-/* Pantallas grandes (24" o más): portada y textos un poco más grandes para que no se vean pequeños */
-@media (min-width:1800px){
-  .hero__title{font-size:clamp(64px,8.4vw,168px)}
-  .hero__lead{font-size:21px}
-  .sheet{width:460px}
-  .sheet__print span{font-size:64px}
-  .desknav a{font-size:16px}
-  .probador-block__head>p:last-child{font-size:19px}
-}
+/* Pantallas grandes: la sección «¿Lo hacemos?» usa más ancho */
+@media (min-width:1600px){.wrap.cta{max-width:1480px}}
+@media (min-width:1900px){.wrap.cta{max-width:1680px}}
