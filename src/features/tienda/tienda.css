@@ -121,12 +121,13 @@ section[id]{scroll-margin-top:84px}
 }
 
 /* Collage de productos antes del probador */
-.collage{padding:0}
+.collage{padding:32px 0;border-bottom:1px solid var(--line)}
 .collage__scroll{width:100%}
 .collage__scroll img{display:block;width:100%;height:auto}
 /* bordes de arriba y abajo difuminados para que la foto se funda con la página */
 .collage__scroll img{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%)}
 @media (max-width:760px){
+  .collage{padding:20px 0}
   .collage__scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .collage__scroll::-webkit-scrollbar{display:none}
   .collage__scroll img{width:auto;height:300px;max-width:none;max-height:none}
