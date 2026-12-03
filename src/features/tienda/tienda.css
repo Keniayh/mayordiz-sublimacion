@@ -120,16 +120,16 @@ section[id]{scroll-margin-top:84px}
   .why,.works,.cta,.probador-block__inner{padding-top:64px;padding-bottom:64px}
 }
 
-/* Collage de productos antes del probador: franja de borde a borde del mismo color que el fondo
-   de la foto; en pantallas grandes la foto no crece más y sus lados se funden con la franja */
-.collage{padding:32px 0;background:#DCDCE7;border-bottom:1px solid var(--line)}
+/* Collage de productos antes del probador: la foto se difumina arriba, abajo y a los lados para
+   fundirse con la página; en pantallas grandes no crece más de 1500 px */
+.collage{padding:32px 0;border-bottom:1px solid var(--line)}
 .collage__scroll{width:100%}
-.collage__scroll img{display:block;width:100%;max-width:1500px;height:auto;margin:0 auto;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%)}
+.collage__scroll img{display:block;width:100%;max-width:1500px;height:auto;margin:0 auto;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%),linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-composite:intersect}
 @media (max-width:760px){
   .collage{padding:20px 0}
   .collage__scroll{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .collage__scroll::-webkit-scrollbar{display:none}
-  .collage__scroll img{width:auto;height:300px;max-width:none;-webkit-mask-image:none;mask-image:none}
+  .collage__scroll img{width:auto;height:300px;max-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 91%,transparent 100%)}
 }
 
 /* Pantallas grandes: la sección «¿Lo hacemos?» usa más ancho */
