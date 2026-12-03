@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import type { CategoryId, TryOnModel } from '@/features/catalogo';
 import { PanelHeader } from '../../shared/PanelHeader';
@@ -27,6 +27,7 @@ export function ProductEditPage() {
   const [form, setForm] = useState<Form>(EMPTY);
   const [sw, setSw] = useState({ tienda: true, agotado: false, destacado: false });
   const [photos, setPhotos] = useState<PanelPhoto[]>([]);
+  const createdId = useRef<string | null>(null);
   const [removed, setRemoved] = useState<PanelPhoto[]>([]);
   const [bgFor, setBgFor] = useState<string | null>(null);
   const [saved, setSaved] = useState('');
@@ -84,7 +85,11 @@ export function ProductEditPage() {
     const status = !sw.tienda ? 'archivado' : sw.agotado ? 'agotado' : 'tienda';
     setSaving(true); setError(''); setSaved('Guardando… (las fotos pueden tardar un poco)');
     try {
-      await saveProduct({ ...form, id: editing ?? undefined, status, featured: sw.destacado, photos, removedPhotos: removed });
+      await saveProduct({
+        ...form, id: editing ?? createdId.current ?? undefined, status, featured: sw.destacado, photos, removedPhotos: removed,
+        onCreated: (newId) => { createdId.current = newId; },
+        onPhotoSaved: (i, path) => setPhotos((prev) => prev.map((ph, k) => (k === i ? { ...ph, file: undefined, path } : ph)))
+      });
       setSaved(sw.tienda ? 'Guardado. Ya aparece en tu tienda.' : 'Guardado. Está oculto en la tienda.');
       setTimeout(() => nav('/productos'), 900);
     } catch (e) {

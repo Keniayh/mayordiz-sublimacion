@@ -165,6 +165,10 @@ export type SaveInput = {
   size?: string; material?: string; leadTime?: string;
   model: TryOnModel; status: Status; featured: boolean;
   photos: PanelPhoto[];
+  /** Se llama cuando el producto nuevo ya quedó creado (para que un reintento no lo duplique). */
+  onCreated?: (id: string) => void;
+  /** Se llama cuando una foto nueva ya quedó subida (para no subirla otra vez al reintentar). */
+  onPhotoSaved?: (index: number, path: string) => void;
   removedPhotos: PanelPhoto[];
 };
 
@@ -178,7 +182,10 @@ export async function saveProduct(p: SaveInput): Promise<string> {
   };
   let id = p.id;
   if (id) unwrap(await sb.from('sub_products').update(row).eq('id', id).select('id'));
-  else id = (unwrap(await sb.from('sub_products').insert({ ...row, slug: slugify(p.name) }).select('id').single()) as { id: string }).id;
+  else {
+    id = (unwrap(await sb.from('sub_products').insert({ ...row, slug: slugify(p.name) }).select('id').single()) as { id: string }).id;
+    p.onCreated?.(id);
+  }
 
   // Fotos quitadas: fila y archivo
   const gone = p.removedPhotos.filter((ph) => ph.path);
@@ -196,6 +203,7 @@ export async function saveProduct(p: SaveInput): Promise<string> {
       const up = await sb.storage.from(SUB_PHOTOS_BUCKET).upload(path, blob, { contentType: 'image/webp', upsert: false });
       if (up.error) throw friendly(up.error);
       unwrap(await sb.from('sub_product_images').insert({ product_id: id, storage_path: path, sort_order: i }).select('id'));
+      p.onPhotoSaved?.(i, path);
     } else if (ph.path) {
       unwrap(await sb.from('sub_product_images').update({ sort_order: i }).eq('storage_path', ph.path).select('id'));
     }
